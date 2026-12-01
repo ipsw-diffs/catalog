@@ -1942,6 +1942,16 @@
     },
     {
       "beta": true,
+      "build": "24C5058a",
+      "channel": "beta",
+      "display_version": "27.3 beta 3",
+      "platform": "iOS",
+      "rc": false,
+      "released": "2026-11-30",
+      "source_path": "osFiles/iOS/24x - 27.x/24C5058a.json"
+    },
+    {
+      "beta": true,
       "build": "24A5279h",
       "channel": "beta",
       "display_version": "15.0 beta 2",
@@ -2131,6 +2141,16 @@
       "source_path": "osFiles/macOS/24x - 15.x/24H319.json"
     },
     {
+      "beta": false,
+      "build": "24H322",
+      "channel": "rc",
+      "display_version": "15.8.4 RC 2",
+      "platform": "macOS",
+      "rc": true,
+      "released": "2026-11-30",
+      "source_path": "osFiles/macOS/24x - 15.x/24H322.json"
+    },
+    {
       "beta": true,
       "build": "25D5087f",
       "channel": "beta",
@@ -2229,6 +2249,16 @@
       "rc": true,
       "released": "2026-11-16",
       "source_path": "osFiles/macOS/25x - 26.x/25G422.json"
+    },
+    {
+      "beta": false,
+      "build": "25G424",
+      "channel": "rc",
+      "display_version": "26.7.4 RC 2",
+      "platform": "macOS",
+      "rc": true,
+      "released": "2026-11-30",
+      "source_path": "osFiles/macOS/25x - 26.x/25G424.json"
     },
     {
       "beta": true,
@@ -2509,11 +2539,21 @@
       "rc": false,
       "released": "2026-11-16",
       "source_path": "osFiles/macOS/26x - 27.x/26C5047e.json"
+    },
+    {
+      "beta": true,
+      "build": "26C5056a",
+      "channel": "beta",
+      "display_version": "27.3 beta 3",
+      "platform": "macOS",
+      "rc": false,
+      "released": "2026-11-30",
+      "source_path": "osFiles/macOS/26x - 27.x/26C5056a.json"
     }
   ],
   "schema_version": 1,
   "source": {
-    "commit": "37e1891503040c2483d83a0efde02e3c2ab4ab00",
+    "commit": "9a2d4339118178643d427a2f3ddfc1199eb141d2",
     "repository": "https://github.com/littlebyteorg/appledb"
   }
 }
