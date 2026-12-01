@@ -50,16 +50,20 @@ jq --exit-status '
   ([.shards[].repository] | unique | length) == 10
 ' "$registry" >/dev/null
 
+# Each shard has a commit, or GitHub's reason for blocking its repository; at least one
+# shard must be readable.
 jq --exit-status --slurpfile registry "$registry" '
   type == "array" and
   length == 10 and
   all(.[];
     type == "object" and
-    (keys | sort) == ["branch", "commit", "id", "repository"] and
-    (.commit | test("^[0-9a-f]{40}$"))) and
+    (((keys | sort) == ["branch", "commit", "id", "repository"] and
+      (.commit | test("^[0-9a-f]{40}$"))) or
+     ((keys | sort) == ["blocked", "branch", "id", "repository"] and
+      (.blocked | type == "string" and length > 0)))) and
   map({branch, id, repository}) ==
     ($registry[0].shards | map({branch, id, repository})) and
-  ([.[].commit] | length) == 10
+  any(.[]; has("commit"))
 ' "$inventory" >/dev/null
 
 if [[ -e "$shard_root" ]]; then
@@ -69,6 +73,10 @@ fi
 mkdir -p "$shard_root"
 
 while IFS=$'\t' read -r id repository branch commit; do
+  if [[ "$commit" == blocked ]]; then
+    printf 'skipped %s: GitHub blocked the repository; its entries stay as published\n' "$id"
+    continue
+  fi
   target="$shard_root/$id"
   git init --quiet --object-format=sha1 "$target"
   git -C "$target" remote add origin "$repository"
@@ -117,4 +125,5 @@ while IFS=$'\t' read -r id repository branch commit; do
     --specs-dir specs \
     --entries-dir entries
   printf 'reconciled %s %s at %s\n' "$id" "$branch" "$commit"
-done < <(jq --raw-output '.[] | [.id, .repository, .branch, .commit] | @tsv' "$inventory")
+done < <(jq --raw-output '.[] | [.id, .repository, .branch, .commit // "blocked"] | @tsv' \
+  "$inventory")

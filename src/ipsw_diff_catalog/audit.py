@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import subprocess
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 
 from ipsw_diff_catalog.git import (
@@ -102,16 +103,38 @@ def _fetch_blobs(path: Path, object_ids: set[str]) -> None:
         raise CatalogError("cannot batch-fetch remote audit blobs") from error
 
 
-def audit(entries_dir: Path, specs_dir: Path) -> int:
-    entries = load_entries(entries_dir)
+@dataclass(frozen=True)
+class AuditResult:
+    audited: int
+    skipped: int
+
+
+def audit(
+    entries_dir: Path,
+    specs_dir: Path,
+    blocked_shards: frozenset[str] = frozenset(),
+) -> AuditResult:
+    """Re-verify every catalog entry against its remote source and destination commits.
+
+    Args:
+        entries_dir: Directory of catalog entry files.
+        specs_dir: Directory of migration specifications, one per entry.
+        blocked_shards: Shards whose repositories GitHub has blocked. Their entries cannot be
+            fetched, so they are counted as skipped instead of verified.
+
+    Returns:
+        How many entries were verified and how many were skipped.
+    """
+    all_entries = load_entries(entries_dir)
     specs = _load_specs(specs_dir)
-    entry_ids = {entry.identifier for entry in entries}
+    entry_ids = {entry.identifier for entry in all_entries}
     spec_ids = set(specs)
     if entry_ids != spec_ids:
         raise CatalogError(
             f"catalog/spec id sets differ: entry_only={sorted(entry_ids - spec_ids)}, "
             f"spec_only={sorted(spec_ids - entry_ids)}"
         )
+    entries = tuple(entry for entry in all_entries if entry.shard not in blocked_shards)
 
     with tempfile.TemporaryDirectory(prefix="ipsw-diff-audit-") as raw_temp:
         root = Path(raw_temp)
@@ -195,4 +218,4 @@ def audit(entries_dir: Path, specs_dir: Path) -> int:
             expected = spec.catalog_entry(measured, destination_commit)
             if entry.data != expected:
                 raise CatalogError(f"catalog entry differs from verified facts: {entry.identifier}")
-    return len(entries)
+    return AuditResult(audited=len(entries), skipped=len(all_entries) - len(entries))

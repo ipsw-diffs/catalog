@@ -74,23 +74,11 @@ jobs:
             ([.shards[].repository] | unique | length) == 10
           ' automation/shards.json >/dev/null
 
-          inventory='[]'
-          while IFS=$'\t' read -r id repository branch; do
-            slug=${repository#https://github.com/}
-            commit=$(gh api "repos/$slug/commits/$branch" --jq .sha)
-            if [[ ! "$commit" =~ ^[0-9a-f]{40}$ ]]; then
-              echo "$id returned a non-canonical commit: $commit" >&2
-              exit 1
-            fi
-            inventory=$(jq --compact-output --null-input \
-              --argjson current "$inventory" \
-              --arg id "$id" \
-              --arg repository "$repository" \
-              --arg branch "$branch" \
-              --arg commit "$commit" \
-              '$current + [{id: $id, repository: $repository, branch: $branch, commit: $commit}]')
-          done < <(jq --raw-output '.shards[] | [.id, .repository, .branch] | @tsv' \
-            automation/shards.json)
+          inventory=$(scripts/shard-inventory.sh automation/shards.json)
+          jq --raw-output '.[] | select(has("blocked")) |
+            "::warning::GitHub blocked \(.repository) (\(.blocked)); " +
+            "publishing the other shards and leaving its entries as published"' \
+            <<< "$inventory"
 
           appledb_commit=$(gh api repos/littlebyteorg/appledb/commits/main --jq .sha)
           if [[ ! "$appledb_commit" =~ ^[0-9a-f]{40}$ ]]; then
@@ -247,6 +235,7 @@ jobs:
         if: steps.labels.outputs.ready == 'true'
         env:
           APPLEDB_COMMIT: ${{ needs.detect.outputs.appledb_commit }}
+          INVENTORY: ${{ needs.detect.outputs.inventory }}
         run: |
           set -euo pipefail
           uv run ruff format --check .
@@ -264,7 +253,11 @@ jobs:
             --output metadata/releases.json \
             --check \
             ${arguments[@]+"${arguments[@]}"}
-          uv run ipsw-diff-catalog audit
+          blocked=()
+          while IFS= read -r shard; do
+            blocked+=(--blocked-shard "$shard")
+          done < <(jq --raw-output '.[] | select(has("blocked")) | .id' <<< "$INVENTORY")
+          uv run ipsw-diff-catalog audit ${blocked[@]+"${blocked[@]}"}
 
       - name: Create unsigned non-overwriting publication commit
         if: steps.labels.outputs.ready == 'true'
@@ -311,7 +304,10 @@ jobs:
             done <<< "$added"
             echo
             echo '### Immutable shard inputs'
-            jq --raw-output '.[] | "- `\(.id)`: `\(.commit)`"' <<< "$INVENTORY"
+            jq --raw-output '.[] |
+              if has("commit") then "- `\(.id)`: `\(.commit)`"
+              else "- `\(.id)`: blocked by GitHub (\(.blocked)); its entries are unchanged"
+              end' <<< "$INVENTORY"
             echo
             printf -- "- \`AppleDB\`: \`%s\`\n" "$APPLEDB_COMMIT"
             echo

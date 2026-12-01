@@ -112,6 +112,13 @@ def _parser() -> argparse.ArgumentParser:
     )
     audit_parser.add_argument("--entries-dir", type=Path, default=Path("entries"))
     audit_parser.add_argument("--specs-dir", type=Path, default=Path("specs"))
+    audit_parser.add_argument(
+        "--blocked-shard",
+        action="append",
+        default=[],
+        metavar="SHARD",
+        help="skip the entries of a shard whose repository GitHub has blocked, such as ios-26",
+    )
 
     _add_discover_parser(commands)
 
@@ -322,8 +329,15 @@ def _run_reconcile(arguments: argparse.Namespace) -> None:
 
 def _run(arguments: argparse.Namespace) -> None:
     if arguments.command == "audit":
-        count = audit(arguments.entries_dir, arguments.specs_dir)
+        blocked = frozenset(arguments.blocked_shard)
+        result = audit(arguments.entries_dir, arguments.specs_dir, blocked)
+        count = result.audited
         print(f"Audited {count} catalog entr{'y' if count == 1 else 'ies'}")
+        if result.skipped:
+            print(
+                f"Skipped {result.skipped} entries in shards GitHub has blocked: "
+                f"{', '.join(sorted(blocked))}"
+            )
         return
     if arguments.command == "render":
         render(

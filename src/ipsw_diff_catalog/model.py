@@ -428,6 +428,11 @@ class CatalogEntry:
     manifest_path: str
     inventory: TreeInventory
 
+    @property
+    def shard(self) -> str:
+        """The shard repository name this entry routes to, such as ``ios-26``."""
+        return f"{self.platform.lower()}-{self.major_version}"
+
     @classmethod
     def from_object(cls, value: JsonObject) -> CatalogEntry:
         _exact_keys(

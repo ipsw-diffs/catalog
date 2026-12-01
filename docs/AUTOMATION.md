@@ -108,7 +108,11 @@ not fetch, render, commit, push, or open a pull request.
 
 The catalog publication workflow keeps that core behind a reviewed ten-shard
 registry. Its read-only job resolves every shard default branch and AppleDB to
-full commits, reconciles all shards, and reports only `current` or `candidate`.
+full commits, reconciles the shards, and reports only `current` or `candidate`.
+A shard whose repository GitHub has blocked (the API reply carries a `block`
+object) is skipped with a warning. Its published entries stay as they are and the
+audit leaves them out, so one blocked shard cannot hold back the others. Any other
+failure to read a shard still stops publication.
 Only a candidate starts the separately permissioned publication job. That job
 replays the exact resolved commits, regenerates release metadata and indexes,
 runs the complete audit, creates one unsigned content-addressed commit, and

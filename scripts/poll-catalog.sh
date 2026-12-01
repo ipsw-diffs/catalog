@@ -11,19 +11,14 @@ set -euo pipefail
 : "${POLL_DURATION:?POLL_DURATION is required}"
 : "${REPUBLISH_INTERVAL:?REPUBLISH_INTERVAL is required}"
 
-shards="$(jq --exit-status --raw-output '.shards[] | [.id, .repository] | @tsv' \
-  automation/shards.json)"
+scripts="$(dirname "${BASH_SOURCE[0]}")"
 last_heads=""
 last_dispatch=$((-REPUBLISH_INTERVAL))
 
+# A shard GitHub has blocked reads as "blocked", so the other shards still publish.
 shard_heads() {
-  local id repository sha heads=""
-  while IFS=$'\t' read -r id repository; do
-    sha="$(gh api "repos/${repository#https://github.com/}/commits/main" --jq .sha)" ||
-      return 1
-    heads="$heads$id=$sha "
-  done <<< "$shards"
-  printf '%s' "$heads"
+  bash "$scripts/shard-inventory.sh" automation/shards.json |
+    jq --exit-status --raw-output 'map("\(.id)=\(.commit // "blocked")") | join(" ")'
 }
 
 poll_once() {

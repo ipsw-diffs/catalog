@@ -108,7 +108,16 @@ jobs:
             --check
 
       - name: Re-audit immutable source and destination commits
-        run: uv run ipsw-diff-catalog audit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          inventory=$(scripts/shard-inventory.sh automation/shards.json)
+          blocked=()
+          while IFS= read -r shard; do
+            blocked+=(--blocked-shard "$shard")
+          done < <(jq --raw-output '.[] | select(has("blocked")) | .id' <<< "$inventory")
+          uv run ipsw-diff-catalog audit ${blocked[@]+"${blocked[@]}"}
 
   social:
     runs-on: ubuntu-latest

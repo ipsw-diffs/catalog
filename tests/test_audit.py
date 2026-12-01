@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from ipsw_diff_catalog.audit import (
+    AuditResult,
     _fetch_blobs,
     _fetch_commit,
     _initialize_remote,
@@ -76,3 +77,46 @@ def test_audit_rejects_catalog_and_spec_set_mismatch(
     )
     with pytest.raises(CatalogError, match="catalog/spec id sets differ"):
         audit(entries, specs)
+
+
+def _recorded_catalog(repositories: Repositories, tmp_path: Path) -> tuple[Path, Path]:
+    entries = tmp_path / "entries"
+    specs = tmp_path / "specs"
+    specs.mkdir()
+    destination_commit = populate_destination(repositories)
+    record(
+        repositories.spec,
+        repositories.source,
+        repositories.destination,
+        destination_commit,
+        entries,
+    )
+    (specs / f"{repositories.spec.identifier}.json").write_text(
+        repositories.spec_path.read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    return entries, specs
+
+
+def test_audit_skips_a_blocked_shard_without_fetching_it(
+    repositories: Repositories,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    entries, specs = _recorded_catalog(repositories, tmp_path)
+    # Any fetch from the entry's https://github.com/example repositories fails at once.
+    monkeypatch.setenv("GIT_ALLOW_PROTOCOL", "file")
+
+    assert audit(entries, specs, frozenset({"ios-1"})) == AuditResult(audited=0, skipped=1)
+
+
+def test_audit_still_fetches_shards_that_are_not_blocked(
+    repositories: Repositories,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    entries, specs = _recorded_catalog(repositories, tmp_path)
+    monkeypatch.setenv("GIT_ALLOW_PROTOCOL", "file")
+
+    with pytest.raises(CatalogError):
+        audit(entries, specs, frozenset({"ios-26"}))
