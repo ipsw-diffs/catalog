@@ -395,6 +395,7 @@ jobs:
             --strs \
             --ent \
             --files \
+            --loc \
             --starts \
             --sandbox \
             --signatures "$RUNNER_TEMP/symbolicator/kernel" \
