@@ -716,6 +716,40 @@
     },
     {
       "destination": {
+        "commit": "f266754436bb774adfd26c2f55eb278e1cb8b1f9",
+        "entrypoint": "diffs/27_3_24C5049f_vs_27_3_24C5058a/README.md",
+        "manifest_path": "manifests/27_3_24C5049f_vs_27_3_24C5058a.json",
+        "payload_path": "diffs/27_3_24C5049f_vs_27_3_24C5058a",
+        "repository": "https://github.com/ipsw-diffs/ios-27"
+      },
+      "device": "iPhone18,1",
+      "from": {
+        "build": "24C5049f",
+        "input": "iPhone18,1_27.3_24C5049f_Restore.ipsw",
+        "version": "27.3"
+      },
+      "id": "ios-27.3-24C5049f-24C5058a",
+      "integrity": {
+        "git_tree": "b8fce6bba0a0943f892b0992a953cc7608860a70",
+        "logical_bytes": 2232286,
+        "tracked_file_count": 846
+      },
+      "major_version": 27,
+      "platform": "iOS",
+      "schema_version": 1,
+      "source": {
+        "commit": "a4245fe4d81a36ec31df50c29b135a203a196ad0",
+        "path": "27_3_24C5049f_vs_27_3_24C5058a",
+        "repository": "https://github.com/ipsw-diffs/ios-27"
+      },
+      "to": {
+        "build": "24C5058a",
+        "input": "iPhone18,1_27.3_24C5058a_Restore.ipsw",
+        "version": "27.3"
+      }
+    },
+    {
+      "destination": {
         "commit": "181d2d99f2d683c3e4df8a62949568c109785dc1",
         "entrypoint": "diffs/26_0_23A5336a__vs_26_0_23A340/README.md",
         "manifest_path": "manifests/26_0_23A5336a__vs_26_0_23A340.json",
@@ -6836,6 +6870,40 @@
     },
     {
       "destination": {
+        "commit": "c433d65a7869ea555f918d92787c705e71839b93",
+        "entrypoint": "diffs/27_3_26C5047e_vs_27_3_26C5056a/README.md",
+        "manifest_path": "manifests/27_3_26C5047e_vs_27_3_26C5056a.json",
+        "payload_path": "diffs/27_3_26C5047e_vs_27_3_26C5056a",
+        "repository": "https://github.com/ipsw-diffs/macos-27"
+      },
+      "device": "Mac18,5",
+      "from": {
+        "build": "26C5047e",
+        "input": "UniversalMac_27.3_26C5047e_Restore.ipsw",
+        "version": "27.3"
+      },
+      "id": "macos-27.3-26C5047e-26C5056a",
+      "integrity": {
+        "git_tree": "776d9ae13a413d60e056bcee231475d67bab714a",
+        "logical_bytes": 1991709,
+        "tracked_file_count": 986
+      },
+      "major_version": 27,
+      "platform": "macOS",
+      "schema_version": 1,
+      "source": {
+        "commit": "b332cddca45830ed7f6622e644d820dd522f38f2",
+        "path": "27_3_26C5047e_vs_27_3_26C5056a",
+        "repository": "https://github.com/ipsw-diffs/macos-27"
+      },
+      "to": {
+        "build": "26C5056a",
+        "input": "UniversalMac_27.3_26C5056a_Restore.ipsw",
+        "version": "27.3"
+      }
+    },
+    {
+      "destination": {
         "commit": "21b19bf3a6e32c240be5ffd7abc3b78ce2c38a5b",
         "entrypoint": "diffs/26_3_25D5087f__vs_26_3_25D5101c/README.md",
         "manifest_path": "manifests/26_3_25D5087f__vs_26_3_25D5101c.json",
@@ -7239,6 +7307,40 @@
       "to": {
         "build": "25G422",
         "input": "Mac17,6_26.7.4_25G422_OTA.zip",
+        "version": "26.7.4"
+      }
+    },
+    {
+      "destination": {
+        "commit": "99b111f1726d80afcbd93a6579a9687d92eb3290",
+        "entrypoint": "diffs/26_7_4_25G422_vs_26_7_4_25G424/README.md",
+        "manifest_path": "manifests/26_7_4_25G422_vs_26_7_4_25G424.json",
+        "payload_path": "diffs/26_7_4_25G422_vs_26_7_4_25G424",
+        "repository": "https://github.com/ipsw-diffs/macos-26"
+      },
+      "device": "Mac17,6",
+      "from": {
+        "build": "25G422",
+        "input": "Mac17,6_26.7.4_25G422_OTA.zip",
+        "version": "26.7.4"
+      },
+      "id": "macos-26.7.4-25G422-25G424",
+      "integrity": {
+        "git_tree": "b052cebd1017bc766b834ba81a364b9a2558719e",
+        "logical_bytes": 344900,
+        "tracked_file_count": 420
+      },
+      "major_version": 26,
+      "platform": "macOS",
+      "schema_version": 1,
+      "source": {
+        "commit": "553fd16f5843a85b6c6de40dce0aebd7fdc32a10",
+        "path": "26_7_4_25G422_vs_26_7_4_25G424",
+        "repository": "https://github.com/ipsw-diffs/macos-26"
+      },
+      "to": {
+        "build": "25G424",
+        "input": "Mac17,6_26.7.4_25G424_OTA.zip",
         "version": "26.7.4"
       }
     },
@@ -7783,6 +7885,40 @@
       "to": {
         "build": "24H319",
         "input": "Mac16,1_15.8.4_24H319_OTA.zip",
+        "version": "15.8.4"
+      }
+    },
+    {
+      "destination": {
+        "commit": "c99f2f9101899605096090fea5ff167180c205ce",
+        "entrypoint": "diffs/15_8_4_24H319_vs_15_8_4_24H322/README.md",
+        "manifest_path": "manifests/15_8_4_24H319_vs_15_8_4_24H322.json",
+        "payload_path": "diffs/15_8_4_24H319_vs_15_8_4_24H322",
+        "repository": "https://github.com/ipsw-diffs/macos-15"
+      },
+      "device": "Mac16,1",
+      "from": {
+        "build": "24H319",
+        "input": "Mac16,1_15.8.4_24H319_OTA.zip",
+        "version": "15.8.4"
+      },
+      "id": "macos-15.8.4-24H319-24H322",
+      "integrity": {
+        "git_tree": "7f8a6c4dcf00dfaca973601807e4c812a77646e4",
+        "logical_bytes": 274148,
+        "tracked_file_count": 339
+      },
+      "major_version": 15,
+      "platform": "macOS",
+      "schema_version": 1,
+      "source": {
+        "commit": "f12cf49f3c743a78df8833784e72fdbcf46cf1d5",
+        "path": "15_8_4_24H319_vs_15_8_4_24H322",
+        "repository": "https://github.com/ipsw-diffs/macos-15"
+      },
+      "to": {
+        "build": "24H322",
+        "input": "Mac16,1_15.8.4_24H322_OTA.zip",
         "version": "15.8.4"
       }
     }
