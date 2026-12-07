@@ -1,0 +1,34 @@
+{
+  "destination": {
+    "commit": "cbcb29c54d44e1fa660e4d49331ae43ab3c303b1",
+    "entrypoint": "diffs/26_7_4_25G424_vs_26_7_4_25G429/README.md",
+    "manifest_path": "manifests/26_7_4_25G424_vs_26_7_4_25G429.json",
+    "payload_path": "diffs/26_7_4_25G424_vs_26_7_4_25G429",
+    "repository": "https://github.com/ipsw-diffs/macos-26"
+  },
+  "device": "Mac17,6",
+  "from": {
+    "build": "25G424",
+    "input": "Mac17,6_26.7.4_25G424_OTA.zip",
+    "version": "26.7.4"
+  },
+  "id": "macos-26.7.4-25G424-25G429",
+  "integrity": {
+    "git_tree": "0094ef47e8db8a7f4ee88245e5744db9c213c218",
+    "logical_bytes": 837924,
+    "tracked_file_count": 770
+  },
+  "major_version": 26,
+  "platform": "macOS",
+  "schema_version": 1,
+  "source": {
+    "commit": "cb34304a9b9b79e02eb0e391283635c1fc840c2b",
+    "path": "26_7_4_25G424_vs_26_7_4_25G429",
+    "repository": "https://github.com/ipsw-diffs/macos-26"
+  },
+  "to": {
+    "build": "25G429",
+    "input": "Mac17,6_26.7.4_25G429_OTA.zip",
+    "version": "26.7.4"
+  }
+}

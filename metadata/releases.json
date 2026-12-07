@@ -2281,6 +2281,16 @@
       "source_path": "osFiles/macOS/25x - 26.x/25G424.json"
     },
     {
+      "beta": false,
+      "build": "25G429",
+      "channel": "rc",
+      "display_version": "26.7.4 RC 3",
+      "platform": "macOS",
+      "rc": true,
+      "released": "2026-12-07",
+      "source_path": "osFiles/macOS/25x - 26.x/25G429.json"
+    },
+    {
       "beta": true,
       "build": "25G5028f",
       "channel": "beta",

@@ -299,10 +299,11 @@ Full comparison and integrity details are in the version browser below.
 </details>
 
 <details>
-<summary><strong>macOS 26</strong> · 13 diffs</summary>
+<summary><strong>macOS 26</strong> · 14 diffs</summary>
 
 | Device | Comparison | Integrity |
 | --- | --- | --- |
+| `Mac17,6` | [26.7.4 RC 2 (25G424) → 26.7.4 RC 3 (25G429)](https://github.com/ipsw-diffs/macos-26/blob/cbcb29c54d44e1fa660e4d49331ae43ab3c303b1/diffs/26_7_4_25G424_vs_26_7_4_25G429/README.md) | `0094ef47e8db` · 770 files · 837,924 bytes · [manifest](https://github.com/ipsw-diffs/macos-26/blob/cbcb29c54d44e1fa660e4d49331ae43ab3c303b1/manifests/26_7_4_25G424_vs_26_7_4_25G429.json) |
 | `Mac17,6` | [26.7.4 RC (25G422) → 26.7.4 RC 2 (25G424)](https://github.com/ipsw-diffs/macos-26/blob/99b111f1726d80afcbd93a6579a9687d92eb3290/diffs/26_7_4_25G422_vs_26_7_4_25G424/README.md) | `b052cebd1017` · 420 files · 344,900 bytes · [manifest](https://github.com/ipsw-diffs/macos-26/blob/99b111f1726d80afcbd93a6579a9687d92eb3290/manifests/26_7_4_25G422_vs_26_7_4_25G424.json) |
 | `Mac17,6` | [26.7.3 (25G342) → 26.7.4 RC (25G422)](https://github.com/ipsw-diffs/macos-26/blob/43325e85d0311d1d430018651968f7eaf4110d66/diffs/26_7_3_25G342_vs_26_7_4_25G422/README.md) | `11dd8874d1ee` · 1,051 files · 1,299,607 bytes · [manifest](https://github.com/ipsw-diffs/macos-26/blob/43325e85d0311d1d430018651968f7eaf4110d66/manifests/26_7_3_25G342_vs_26_7_4_25G422.json) |
 | `Mac17,6` | [26.7.2 (25G332) → 26.7.3 RC (25G416)](https://github.com/ipsw-diffs/macos-26/blob/5a53447f93da7f4d528bd7f13a285389ce291d51/diffs/26_7_2_25G332_vs_26_7_3_25G416/README.md) | `5a4b01f08d1d` · 759 files · 651,522 bytes · [manifest](https://github.com/ipsw-diffs/macos-26/blob/5a53447f93da7f4d528bd7f13a285389ce291d51/manifests/26_7_2_25G332_vs_26_7_3_25G416.json) |
