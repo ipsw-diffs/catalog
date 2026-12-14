@@ -1,0 +1,27 @@
+{
+  "destination": {
+    "manifest_path": "manifests/27_3_24C65_vs_27_3_24C69.json",
+    "payload_path": "diffs/27_3_24C65_vs_27_3_24C69",
+    "repository": "https://github.com/ipsw-diffs/ios-27"
+  },
+  "device": "iPhone18,1",
+  "from": {
+    "build": "24C65",
+    "input": "iPhone18,1_27.3_24C65_Restore.ipsw",
+    "version": "27.3"
+  },
+  "id": "ios-27.3-24C65-24C69",
+  "major_version": 27,
+  "platform": "iOS",
+  "schema_version": 1,
+  "source": {
+    "commit": "e29b055ca9d46de543abcc29c0103cc6176ea248",
+    "path": "27_3_24C65_vs_27_3_24C69",
+    "repository": "https://github.com/ipsw-diffs/ios-27"
+  },
+  "to": {
+    "build": "24C69",
+    "input": "iPhone18,1_27.3_24C69_Restore.ipsw",
+    "version": "27.3"
+  }
+}
