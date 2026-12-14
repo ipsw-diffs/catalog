@@ -19,9 +19,9 @@ Full comparison and integrity details are in the version browser below.
 
 ### macOS 27
 
+- [27.3 (`26C62`)](https://github.com/ipsw-diffs/macos-27/blob/13c0be1d7b197532a044c320c16e35693e5e6f60/diffs/27_3_26C60_vs_27_3_26C62/README.md) ← 27.3 RC (`26C60`)
 - [27.3 RC (`26C60`)](https://github.com/ipsw-diffs/macos-27/blob/4d294207b3df1d99bb198a044f787d4b8ecee159/diffs/27_3_26C5056a_vs_27_3_26C60/README.md) ← 27.3 beta 3 (`26C5056a`)
 - [27.3 beta 3 (`26C5056a`)](https://github.com/ipsw-diffs/macos-27/blob/c433d65a7869ea555f918d92787c705e71839b93/diffs/27_3_26C5047e_vs_27_3_26C5056a/README.md) ← 27.3 beta 2 (`26C5047e`)
-- [27.3 beta 2 (`26C5047e`)](https://github.com/ipsw-diffs/macos-27/blob/510b19ee40959f3861d72d45a2ac728f6876b9c8/diffs/27_3_26C5035r_vs_27_3_26C5047e/README.md) ← 27.3 beta (`26C5035r`)
 
 ## Browse all diffs
 
@@ -270,10 +270,11 @@ Full comparison and integrity details are in the version browser below.
 ### macOS
 
 <details>
-<summary><strong>macOS 27</strong> · 21 diffs</summary>
+<summary><strong>macOS 27</strong> · 22 diffs</summary>
 
 | Device | Comparison | Integrity |
 | --- | --- | --- |
+| `Mac18,5` | [27.3 RC (26C60) → 27.3 (26C62)](https://github.com/ipsw-diffs/macos-27/blob/13c0be1d7b197532a044c320c16e35693e5e6f60/diffs/27_3_26C60_vs_27_3_26C62/README.md) | `a751c0da73f2` · 13 files · 12,276 bytes · [manifest](https://github.com/ipsw-diffs/macos-27/blob/13c0be1d7b197532a044c320c16e35693e5e6f60/manifests/27_3_26C60_vs_27_3_26C62.json) |
 | `Mac18,5` | [27.3 beta 3 (26C5056a) → 27.3 RC (26C60)](https://github.com/ipsw-diffs/macos-27/blob/4d294207b3df1d99bb198a044f787d4b8ecee159/diffs/27_3_26C5056a_vs_27_3_26C60/README.md) | `6b15aeab4ced` · 1,187 files · 14,997,007 bytes · [manifest](https://github.com/ipsw-diffs/macos-27/blob/4d294207b3df1d99bb198a044f787d4b8ecee159/manifests/27_3_26C5056a_vs_27_3_26C60.json) |
 | `Mac18,5` | [27.3 beta 2 (26C5047e) → 27.3 beta 3 (26C5056a)](https://github.com/ipsw-diffs/macos-27/blob/c433d65a7869ea555f918d92787c705e71839b93/diffs/27_3_26C5047e_vs_27_3_26C5056a/README.md) | `776d9ae13a41` · 986 files · 1,991,709 bytes · [manifest](https://github.com/ipsw-diffs/macos-27/blob/c433d65a7869ea555f918d92787c705e71839b93/manifests/27_3_26C5047e_vs_27_3_26C5056a.json) |
 | `Mac18,5` | [27.3 beta (26C5035r) → 27.3 beta 2 (26C5047e)](https://github.com/ipsw-diffs/macos-27/blob/510b19ee40959f3861d72d45a2ac728f6876b9c8/diffs/27_3_26C5035r_vs_27_3_26C5047e/README.md) | `e72a03e7ef2b` · 4,425 files · 34,396,899 bytes · [manifest](https://github.com/ipsw-diffs/macos-27/blob/510b19ee40959f3861d72d45a2ac728f6876b9c8/manifests/27_3_26C5035r_vs_27_3_26C5047e.json) |
@@ -303,7 +304,7 @@ Full comparison and integrity details are in the version browser below.
 
 | Device | Comparison | Integrity |
 | --- | --- | --- |
-| `Mac17,6` | [26.7.4 RC 2 (25G424) → 26.7.4 RC 3 (25G429)](https://github.com/ipsw-diffs/macos-26/blob/cbcb29c54d44e1fa660e4d49331ae43ab3c303b1/diffs/26_7_4_25G424_vs_26_7_4_25G429/README.md) | `0094ef47e8db` · 770 files · 837,924 bytes · [manifest](https://github.com/ipsw-diffs/macos-26/blob/cbcb29c54d44e1fa660e4d49331ae43ab3c303b1/manifests/26_7_4_25G424_vs_26_7_4_25G429.json) |
+| `Mac17,6` | [26.7.4 RC 2 (25G424) → 26.7.4 (25G429)](https://github.com/ipsw-diffs/macos-26/blob/cbcb29c54d44e1fa660e4d49331ae43ab3c303b1/diffs/26_7_4_25G424_vs_26_7_4_25G429/README.md) | `0094ef47e8db` · 770 files · 837,924 bytes · [manifest](https://github.com/ipsw-diffs/macos-26/blob/cbcb29c54d44e1fa660e4d49331ae43ab3c303b1/manifests/26_7_4_25G424_vs_26_7_4_25G429.json) |
 | `Mac17,6` | [26.7.4 RC (25G422) → 26.7.4 RC 2 (25G424)](https://github.com/ipsw-diffs/macos-26/blob/99b111f1726d80afcbd93a6579a9687d92eb3290/diffs/26_7_4_25G422_vs_26_7_4_25G424/README.md) | `b052cebd1017` · 420 files · 344,900 bytes · [manifest](https://github.com/ipsw-diffs/macos-26/blob/99b111f1726d80afcbd93a6579a9687d92eb3290/manifests/26_7_4_25G422_vs_26_7_4_25G424.json) |
 | `Mac17,6` | [26.7.3 (25G342) → 26.7.4 RC (25G422)](https://github.com/ipsw-diffs/macos-26/blob/43325e85d0311d1d430018651968f7eaf4110d66/diffs/26_7_3_25G342_vs_26_7_4_25G422/README.md) | `11dd8874d1ee` · 1,051 files · 1,299,607 bytes · [manifest](https://github.com/ipsw-diffs/macos-26/blob/43325e85d0311d1d430018651968f7eaf4110d66/manifests/26_7_3_25G342_vs_26_7_4_25G422.json) |
 | `Mac17,6` | [26.7.2 (25G332) → 26.7.3 RC (25G416)](https://github.com/ipsw-diffs/macos-26/blob/5a53447f93da7f4d528bd7f13a285389ce291d51/diffs/26_7_2_25G332_vs_26_7_3_25G416/README.md) | `5a4b01f08d1d` · 759 files · 651,522 bytes · [manifest](https://github.com/ipsw-diffs/macos-26/blob/5a53447f93da7f4d528bd7f13a285389ce291d51/manifests/26_7_2_25G332_vs_26_7_3_25G416.json) |
@@ -325,7 +326,7 @@ Full comparison and integrity details are in the version browser below.
 
 | Device | Comparison | Integrity |
 | --- | --- | --- |
-| `Mac16,1` | [15.8.4 RC 2 (24H322) → 15.8.4 RC 3 (24H326)](https://github.com/ipsw-diffs/macos-15/blob/801587472d0ff2a8c319c53cd85255b6372e97f3/diffs/15_8_4_24H322_vs_15_8_4_24H326/README.md) | `dc032eb88d61` · 905 files · 915,705 bytes · [manifest](https://github.com/ipsw-diffs/macos-15/blob/801587472d0ff2a8c319c53cd85255b6372e97f3/manifests/15_8_4_24H322_vs_15_8_4_24H326.json) |
+| `Mac16,1` | [15.8.4 RC 2 (24H322) → 15.8.4 (24H326)](https://github.com/ipsw-diffs/macos-15/blob/801587472d0ff2a8c319c53cd85255b6372e97f3/diffs/15_8_4_24H322_vs_15_8_4_24H326/README.md) | `dc032eb88d61` · 905 files · 915,705 bytes · [manifest](https://github.com/ipsw-diffs/macos-15/blob/801587472d0ff2a8c319c53cd85255b6372e97f3/manifests/15_8_4_24H322_vs_15_8_4_24H326.json) |
 | `Mac16,1` | [15.8.4 RC (24H319) → 15.8.4 RC 2 (24H322)](https://github.com/ipsw-diffs/macos-15/blob/c99f2f9101899605096090fea5ff167180c205ce/diffs/15_8_4_24H319_vs_15_8_4_24H322/README.md) | `7f8a6c4dcf00` · 339 files · 274,148 bytes · [manifest](https://github.com/ipsw-diffs/macos-15/blob/c99f2f9101899605096090fea5ff167180c205ce/manifests/15_8_4_24H319_vs_15_8_4_24H322.json) |
 | `Mac16,1` | [15.8.3 (24H241) → 15.8.4 RC (24H319)](https://github.com/ipsw-diffs/macos-15/blob/1931dc551e746c4923b6f3ec83d01c680d54fac2/diffs/15_8_3_24H241_vs_15_8_4_24H319/README.md) | `6ff9e1895512` · 2,536 files · 17,243,289 bytes · [manifest](https://github.com/ipsw-diffs/macos-15/blob/1931dc551e746c4923b6f3ec83d01c680d54fac2/manifests/15_8_3_24H241_vs_15_8_4_24H319.json) |
 | `Mac16,1` | [15.8.2 (24H232) → 15.8.3 RC (24H314)](https://github.com/ipsw-diffs/macos-15/blob/4c67099169013e8802435a5a55f8ac2ccd4e65b5/diffs/15_8_2_24H232_vs_15_8_3_24H314/README.md) | `da1e845f2b67` · 2,388 files · 16,870,615 bytes · [manifest](https://github.com/ipsw-diffs/macos-15/blob/4c67099169013e8802435a5a55f8ac2ccd4e65b5/manifests/15_8_2_24H232_vs_15_8_3_24H314.json) |
