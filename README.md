@@ -13,9 +13,9 @@ Full comparison and integrity details are in the version browser below.
 
 ### iOS 27
 
+- [27.3 (`24C69`)](https://github.com/ipsw-diffs/ios-27/blob/032f65537c98c1be48e68cc93d7c770cfc332f84/diffs/27_3_24C65_vs_27_3_24C69/README.md) ← 27.3 RC (`24C65`)
 - [27.3 RC (`24C65`)](https://github.com/ipsw-diffs/ios-27/blob/d5096bea56150ba74973d0b1a457fad5c1a2550d/diffs/27_3_24C5058a_vs_27_3_24C65/README.md) ← 27.3 beta 3 (`24C5058a`)
 - [27.3 beta 3 (`24C5058a`)](https://github.com/ipsw-diffs/ios-27/blob/f266754436bb774adfd26c2f55eb278e1cb8b1f9/diffs/27_3_24C5049f_vs_27_3_24C5058a/README.md) ← 27.3 beta 2 (`24C5049f`)
-- [27.3 beta 2 (`24C5049f`)](https://github.com/ipsw-diffs/ios-27/blob/d305a75ac6b94d359fd6afda99836ebd031eb4a4/diffs/27_3_24C5049d_vs_27_3_24C5049f/README.md) ← 27.3 beta 2 (`24C5049d`)
 
 ### macOS 27
 
@@ -28,10 +28,11 @@ Full comparison and integrity details are in the version browser below.
 ### iOS
 
 <details>
-<summary><strong>iOS 27</strong> · 23 diffs</summary>
+<summary><strong>iOS 27</strong> · 24 diffs</summary>
 
 | Device | Comparison | Integrity |
 | --- | --- | --- |
+| `iPhone18,1` | [27.3 RC (24C65) → 27.3 (24C69)](https://github.com/ipsw-diffs/ios-27/blob/032f65537c98c1be48e68cc93d7c770cfc332f84/diffs/27_3_24C65_vs_27_3_24C69/README.md) | `123e46a380a5` · 7 files · 13,679 bytes · [manifest](https://github.com/ipsw-diffs/ios-27/blob/032f65537c98c1be48e68cc93d7c770cfc332f84/manifests/27_3_24C65_vs_27_3_24C69.json) |
 | `iPhone18,1` | [27.3 beta 3 (24C5058a) → 27.3 RC (24C65)](https://github.com/ipsw-diffs/ios-27/blob/d5096bea56150ba74973d0b1a457fad5c1a2550d/diffs/27_3_24C5058a_vs_27_3_24C65/README.md) | `fbaf9656ad50` · 853 files · 2,405,875 bytes · [manifest](https://github.com/ipsw-diffs/ios-27/blob/d5096bea56150ba74973d0b1a457fad5c1a2550d/manifests/27_3_24C5058a_vs_27_3_24C65.json) |
 | `iPhone18,1` | [27.3 beta 2 (24C5049f) → 27.3 beta 3 (24C5058a)](https://github.com/ipsw-diffs/ios-27/blob/f266754436bb774adfd26c2f55eb278e1cb8b1f9/diffs/27_3_24C5049f_vs_27_3_24C5058a/README.md) | `b8fce6bba0a0` · 846 files · 2,232,286 bytes · [manifest](https://github.com/ipsw-diffs/ios-27/blob/f266754436bb774adfd26c2f55eb278e1cb8b1f9/manifests/27_3_24C5049f_vs_27_3_24C5058a.json) |
 | `iPhone18,1` | [27.3 beta 2 (24C5049d) → 27.3 beta 2 (24C5049f)](https://github.com/ipsw-diffs/ios-27/blob/d305a75ac6b94d359fd6afda99836ebd031eb4a4/diffs/27_3_24C5049d_vs_27_3_24C5049f/README.md) | `fe934e87f348` · 8 files · 5,182 bytes · [manifest](https://github.com/ipsw-diffs/ios-27/blob/d305a75ac6b94d359fd6afda99836ebd031eb4a4/manifests/27_3_24C5049d_vs_27_3_24C5049f.json) |
