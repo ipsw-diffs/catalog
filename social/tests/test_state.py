@@ -159,3 +159,16 @@ def test_issue_store_uses_creator_filter_and_pages_until_state_issue() -> None:
     assert issue.state.queue == {"trusted"}
     assert len(session.get_params) == 2
     assert session.get_params[0]["creator"] == STATE_ACTOR
+
+
+def test_trim_preserves_partial_receipts_across_manual_review_and_requeue() -> None:
+    state = PublisherState(catalog_commit=COMMIT)
+    state.mark_pending("partial", NETWORKS)
+    state.mark_posted("partial", "bluesky")
+    for index in range(MAX_POST_RECEIPTS):
+        state.mark_posted(str(index), "twitter")
+    state.pending.pop("partial")
+    state.queue.add("partial")
+    state.mark_posted("later", "twitter")
+    restored = parse_state_body(state_body(state))
+    assert restored.unposted("partial", NETWORKS) == ("mastodon", "twitter")

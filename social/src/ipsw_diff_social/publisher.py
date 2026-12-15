@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import sys
 import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
@@ -100,7 +101,7 @@ def _dry_run(session: requests.Session, config: RunConfig, commit: str) -> int:
     )
     if entry is None:
         raise ValueError(f"catalog entry not found: {config.entry_id}")
-    post = _prepare(session, config, entry, fetch_release_names(session))
+    post = _prepare(session, config, entry, fetch_release_names(session, commit))
     for network in config.networks:
         xpost.validate(network, post)
     print(post.text)
@@ -111,6 +112,11 @@ def _dry_run(session: requests.Session, config: RunConfig, commit: str) -> int:
 
 def _has_work(store: GitHubIssueStore, commit: str) -> bool:
     issue = store.find()
+    if issue and issue.state.pending:
+        print(
+            f"::warning::{len(issue.state.pending)} posts need review in issue #{issue.number}",
+            file=sys.stderr,
+        )
     return issue is None or issue.state.catalog_commit != commit or bool(issue.state.queue)
 
 
@@ -157,25 +163,26 @@ class _Publication:
             state.finish(entry.entry_id)
             self._save()
             return True
-        # Persisted before anything else, so a crash leaves a marker instead of a lost entry.
-        state.mark_pending(entry.entry_id, networks)
-        self._save()
         try:
             post = _prepare(self.session, self.config, entry, self.names)
             for network in networks:
                 self.xpost.validate(network, post)
         except Exception as error:
-            print(f"Preparing {entry.entry_id} failed ({_describe(error)}); left pending.")
+            print(f"Preparing {entry.entry_id} failed ({_describe(error)}). Retrying next run.")
             return False
 
         confirmed = True
-        for network in networks:
+        for index, network in enumerate(networks):
+            state.mark_pending(entry.entry_id, (network,))
+            self._save()
             try:
                 self.xpost.publish(network, post)
             except PublishError as error:
                 print(f"{entry.entry_id} not confirmed ({error}); left pending for review.")
                 confirmed = False
                 continue
+            if confirmed and index + 1 < len(networks):
+                state.queue.add(entry.entry_id)
             state.mark_posted(entry.entry_id, network)
             self._save()
             print(f"Published {entry.entry_id} to {network}.")
@@ -218,13 +225,19 @@ def _publish(session: requests.Session, config: RunConfig, commit: str) -> int:
         xpost=_require_xpost(config),
         store=store,
         issue=issue,
-        names=fetch_release_names(session),
+        names=fetch_release_names(session, commit),
     )
-    results = [
-        publication.publish(entries[entry_id])
-        for entry_id in sorted(state.queue)[:MAX_POSTS_PER_RUN]
-    ]
-    return 0 if all(results) else 1
+    attempted = 0
+    success = True
+    for entry_id in sorted(state.queue):
+        if not publication.publish(entries[entry_id]):
+            success = False
+        # A failed preparation sent nothing. Leave room for later reports.
+        if entry_id not in state.queue:
+            attempted += 1
+        if attempted == MAX_POSTS_PER_RUN:
+            break
+    return 0 if success else 1
 
 
 def run(config: RunConfig) -> int:

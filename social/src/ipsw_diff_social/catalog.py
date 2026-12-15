@@ -15,7 +15,9 @@ from ipsw_diff_social.models import (
 
 CATALOG_COMMITS_URL = "https://api.github.com/repos/ipsw-diffs/catalog/commits"
 CATALOG_RAW_URL = "https://raw.githubusercontent.com/ipsw-diffs/catalog/{commit}/catalog.json"
-RELEASES_URL = "https://raw.githubusercontent.com/ipsw-diffs/catalog/main/metadata/releases.json"
+RELEASES_URL = (
+    "https://raw.githubusercontent.com/ipsw-diffs/catalog/{commit}/metadata/releases.json"
+)
 REQUEST_TIMEOUT = (10, 30)
 
 _COUNT_HEADING = re.compile(r"^#{3,6}\s+(.+?)\s+\(([\d,]+)\)\s*$")
@@ -83,8 +85,10 @@ def fetch_catalog(session: requests.Session, commit: str) -> list[CatalogEntry]:
     return entries
 
 
-def fetch_release_names(session: requests.Session) -> ReleaseNames:
-    return ReleaseNames.from_document(fetch_json(session, RELEASES_URL))
+def fetch_release_names(session: requests.Session, commit: str) -> ReleaseNames:
+    if _FULL_OID.fullmatch(commit) is None:
+        raise DataError("release metadata needs a full catalog commit SHA")
+    return ReleaseNames.from_document(fetch_json(session, RELEASES_URL.format(commit=commit)))
 
 
 def _clean_heading(value: str) -> str:

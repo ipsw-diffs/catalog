@@ -69,10 +69,15 @@ When X ends the session, posts to X fail and stay pending. Export a new session,
 
 ## How duplicates are avoided
 
-The state issue records, per entry and per network, what is queued, pending or posted. Before
-xpost runs, the entry is marked pending on every network it still needs, and that is saved
-to the issue. Each network moves to `posts` only after xpost confirms it. A run posts at most
-three entries.
+The state issue records the queue, pending sends and confirmed posts. The publisher fetches
+the catalog and release labels at the same revision. It prepares the card and validates
+the post before marking any network pending. Preparation errors leave the entry queued for
+the next run and allow later entries to proceed. A run sends at most three entries.
+
+Immediately before each send, the publisher saves a pending marker for that network.
+Each network moves to `posts` only after xpost confirms it. Receipt trimming keeps partial
+successes for queued and pending entries. The check job warns about outstanding pending
+entries even when the queue is empty.
 
 A network that fails, times out or dies mid-run stays pending, and pending entries are never
 retried on their own: xpost can't always tell whether X published a post it didn't confirm.
@@ -80,9 +85,10 @@ The run fails so the error is visible. The other networks still post.
 
 To review a pending entry, check the account, then edit the state issue:
 
-- It posted: move the network from `pending` into that entry's `posts`.
-- It didn't: delete the entry from `pending` and add its ID to `queue`. The next run posts
-  only to the networks missing from `posts`.
+- Move confirmed networks from `pending` into the entry's `posts`.
+- Once you have checked every uncertain send for that entry, remove its `pending` entry.
+  If any configured networks still need the report, add the ID to `queue`. The next run
+  skips networks already in `posts`. Keep confirmed receipts when editing the issue.
 
 A catalog change that removes an entry ID or changes any existing row stops the publisher
 before enqueueing additions or advancing the saved revision. Row and object-key ordering

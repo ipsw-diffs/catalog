@@ -91,7 +91,7 @@ class PublisherState:
             raise ValueError("publisher state queue exceeds its safety limit")
         if len(pending) > MAX_PENDING:
             raise ValueError("publisher state pending map exceeds its safety limit")
-        if len(posts) > MAX_POST_RECEIPTS:
+        if len(posts.keys() - queue_set - pending.keys()) > MAX_POST_RECEIPTS:
             raise ValueError("publisher state post receipts exceed their safety limit")
         return cls(
             catalog_commit=catalog_commit,
@@ -132,12 +132,17 @@ class PublisherState:
         receipts = self.posts.pop(entry_id, {})
         receipts[network] = _now()
         self.posts[entry_id] = receipts
-        while len(self.posts) > MAX_POST_RECEIPTS:
-            del self.posts[next(iter(self.posts))]
+        self._trim_completed()
+
+    def _trim_completed(self) -> None:
+        completed = [key for key in self.posts if key not in self.pending and key not in self.queue]
+        for key in completed[:-MAX_POST_RECEIPTS]:
+            del self.posts[key]
 
     def finish(self, entry_id: str) -> None:
         """Drop an entry with nothing left to post from the queue."""
         self.queue.discard(entry_id)
+        self._trim_completed()
 
 
 def _network_times(value: object) -> TypeGuard[NetworkTimes]:

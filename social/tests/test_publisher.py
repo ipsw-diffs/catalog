@@ -91,7 +91,12 @@ def _catalog(
     """Serve catalog revisions, release names and posts without any network."""
     monkeypatch.setattr(publisher, "fetch_catalog_commit", lambda _session: CURRENT_COMMIT)
     monkeypatch.setattr(publisher, "fetch_catalog", lambda _session, commit: entries[commit])
-    monkeypatch.setattr(publisher, "fetch_release_names", lambda _session: ReleaseNames(names={}))
+
+    def names(_session: object, commit: str) -> ReleaseNames:
+        assert commit == CURRENT_COMMIT
+        return ReleaseNames(names={})
+
+    monkeypatch.setattr(publisher, "fetch_release_names", names)
     monkeypatch.setattr(publisher, "_state_store", lambda: store)
     monkeypatch.setattr(
         publisher, "_prepare", lambda _session, _config, entry, _names: _post(entry, tmp_path)
@@ -170,7 +175,7 @@ def test_publish_checkpoints_the_queue_then_posts_to_every_network_in_order(
 
     assert store.saved[0].catalog_commit == CURRENT_COMMIT
     assert store.saved[0].queue == {"new"}
-    assert set(store.saved[1].pending["new"]) == set(NETWORKS)
+    assert set(store.saved[1].pending["new"]) == {NETWORKS[0]}
     assert [action for action, _, _ in xpost.calls[:3]] == ["validate"] * 3
     assert xpost.published() == list(NETWORKS)
     assert set(store.saved[-1].posts["new"]) == set(NETWORKS)
@@ -213,7 +218,7 @@ def test_requeued_entry_posts_only_to_networks_that_have_not_posted_it(
     assert set(state.posts[entry.entry_id]) == set(NETWORKS)
 
 
-def test_preparation_failure_stays_pending_without_blocking_later_entries(
+def test_preparation_failure_stays_queued_without_blocking_later_entries(
     tmp_path: Path, monkeypatch: MonkeyPatch
 ) -> None:
     first, second = _entry("a-first"), _entry("b-second")
@@ -231,7 +236,8 @@ def test_preparation_failure_stays_pending_without_blocking_later_entries(
 
     assert publisher.run(_config(tmp_path, xpost)) == 1
 
-    assert set(state.pending[first.entry_id]) == set(NETWORKS)
+    assert not state.pending
+    assert state.queue == {first.entry_id}
     assert set(state.posts[second.entry_id]) == set(NETWORKS)
     assert {link for _, _, link in xpost.calls} == {second.destination.page_url}
 
