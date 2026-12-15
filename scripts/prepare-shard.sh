@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
-# Prepare local reviewable edits only after the catalog workflow commit is available.
+# Prepare local reviewable edits only after the shared workflow commit is available.
 set -euo pipefail
 
 shard=$(cd "${1:?usage: prepare-shard.sh SHARD_CHECKOUT}" && pwd)
 catalog=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$catalog"
-pin=$(git rev-parse HEAD)
-if ! git merge-base --is-ancestor "$pin" origin/main; then
-  echo "Catalog $pin must be available on origin/main before pinning a caller" >&2
+action="$(dirname "$catalog")/diff-action"
+pin=$(git -C "$action" rev-parse --verify HEAD)
+if [[ "$(git -C "$action" rev-parse --verify origin/main)" != "$pin" ||
+  -n "$(git -C "$action" status --porcelain)" ]]; then
+  echo "Use a clean diff-action checkout at the published origin/main revision" >&2
   exit 1
 fi
+git -C "$action" cat-file -e "$pin:.github/workflows/diff.yml"
+git -C "$action" cat-file -e "$pin:action.yml"
 if [[ -n "$(git status --porcelain)" || -n "$(git -C "$shard" status --porcelain)" ]]; then
   echo "Prepare from clean catalog and shard checkouts" >&2
   exit 1

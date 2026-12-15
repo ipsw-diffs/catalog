@@ -234,7 +234,7 @@ def test_resume_without_existing_refs_allows_initial_generation(tmp_path: Path) 
     assert (tmp_path / "output").read_text().strip() == "resume=false"
 
 
-def test_prepare_local_shard_preserves_schedule_and_pins_catalog(
+def test_prepare_local_shard_preserves_schedule_and_pins_action(
     tmp_path: Path,
     repositories: Repositories,
 ) -> None:
@@ -249,8 +249,14 @@ def test_prepare_local_shard_preserves_schedule_and_pins_catalog(
     (catalog / "automation/shards.json").write_text(
         json.dumps({"shards": [{"id": "ios-1", "repository": f"https://github.com/{REPOSITORY}"}]})
     )
-    pin = commit_all(catalog, "catalog")
-    git(catalog, "update-ref", "refs/remotes/origin/main", pin)
+    commit_all(catalog, "catalog")
+    action = tmp_path / "diff-action"
+    init_repo(action)
+    (action / ".github/workflows").mkdir(parents=True)
+    (action / ".github/workflows/diff.yml").write_text("shared workflow")
+    (action / "action.yml").write_text("composite")
+    pin = commit_all(action, "action")
+    git(action, "update-ref", "refs/remotes/origin/main", pin)
     shard = repositories.destination
     populate_destination(repositories)
     git(shard, "remote", "set-url", "origin", f"https://github.com/{REPOSITORY}.git")
@@ -276,8 +282,10 @@ def test_prepare_local_shard_preserves_schedule_and_pins_catalog(
     assert git(shard, "rev-parse", "HEAD") == head
     assert not (workflows / "poll.yml").exists()
     assert 'cron: "23 * * * *"' in caller.read_text()
-    assert f"generate.yml@{pin}" in caller.read_text()
-    assert f"discover.yml@{pin}" in caller.read_text()
+    assert f"ipsw-diffs/diff-action/.github/workflows/diff.yml@{pin}" in caller.read_text()
+    assert caller.read_text().count("uses:") == 1
+    assert "github.event_name == 'schedule'" in caller.read_text()
+    assert "ipsw-diffs/catalog/" not in caller.read_text()
     assert repositories.spec.entrypoint in (shard / "README.md").read_text()
 
 

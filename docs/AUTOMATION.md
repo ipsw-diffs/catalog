@@ -4,50 +4,54 @@ The catalog links to immutable shard revisions. Discovery, generation, catalog p
 and social posting are separate jobs. Generation and catalog publication each open and
 squash-merge their own pull request after local checks. The two merges are independent.
 
-## What triggers work
+## Shards and shared code
 
-Each shard runs discovery on its existing staggered hourly schedule and on manual dispatch.
-A PR touching the track, reports, manifests or caller runs read-only discovery. The catalog
-checks hourly for merged reports, and social checks hourly for work left in the queue.
+Each shard has one caller at `.github/workflows/discover.yml`. It pins the reusable
+workflow in `ipsw-diffs/diff-action` to a full commit SHA. Keep the device, platform,
+major version, anchor and OTA policy in `track.json`. The caller sets the schedule,
+event filters and permissions. It contains no firmware commands.
 
-For lower latency, run one short check from the root of a trusted, up-to-date catalog
-checkout on a host with GitHub CLI access to dispatch the shard and catalog workflows.
-This avoids keeping a hosted runner active during the wait between checks. For example,
-the command for a five-minute host timer on macOS is the following, in Fish or zsh.
+The reusable workflow coordinates polling, discovery, generation holds and generation.
+Its composite action watches the shard. It pins the same catalog revision as the
+nested `discover.yml` and `generate.yml` workflows. The catalog remains responsible for
+the selection algorithm, source queries, actual ipsw diff command, immutable publication
+and verification. Changes to the action or catalog take effect only after updating the pins.
 
-```sh
-bash scripts/check-updates.sh ~/Library/Caches/ipsw-diffs/observations
-```
+## Five-minute polling on GitHub
 
-Use a single timer with no overlapping runs. The first observation seeds the directory.
-Subsequent invocations compare each AppleDB platform and major version directory's tree ID
-and dispatch discovery only for changed tracks. A changed shard main revision triggers
-catalog publication. A failed dispatch leaves its checkpoint unchanged and exits nonzero.
-The authoritative checks still run in Actions. For example, a Pallas-only build can be
-discovered by scheduled discovery before AppleDB changes. GitHub schedules can run late.
-The host timer is separate from this repository and is not installed by a checkout.
+The shard's hourly schedule starts a monitor. It reads the current policy and manifests
+from main every five minutes, including opted-in OTA inventories. When it sees a candidate
+it dispatches the same caller with `poll=false`. That run repeats discovery and may
+generate one report. The two modes use separate concurrency groups. Manual dispatch
+defaults to one check. PR events only run read-only discovery.
 
-## Rolling out a catalog workflow change
+The catalog's `catalog-poll.yml` checks shard revisions every five minutes and dispatches
+publication when they change. It also retries every 30 minutes for pending labels.
+Catalog publication and social reporting retain their hourly backup schedules.
 
-1. Land the catalog change first. Fetch origin so the local catalog commit is reachable
-   from `origin/main`. The helper uses the full local HEAD as the reusable workflow pin.
-2. In the clean catalog checkout, run the following for each clean shard checkout.
-   Here `/path/to/ios-27` is the shard's repository root.
+Successful monitors dispatch their successors within the hosted job limit. Cancellation
+and setup failures leave recovery to the next scheduled run. The five-minute interval
+is a target, subject to GitHub scheduling and query time. Nine enabled shards plus the
+catalog occupy about ten hosted Linux runners continuously. No host timer is required.
+
+## Rolling out a change
+
+1. Publish catalog changes first. Update the catalog SHA in the composite action and both
+   nested calls in `diff-action`, then run its tests and publish it. The checkout must be
+   clean, at `origin/main`, and beside this repository.
+2. From the clean catalog checkout run the following in Fish or zsh for each clean shard.
 
    ```sh
    bash scripts/prepare-shard.sh /path/to/ios-27
    ```
 
-   This regenerates the shard README from the actual reports and recursive manifest
-   set, writes the discovery caller using the existing cron minute, and removes the
-   superseded polling caller. Review each diff before landing it. The helper makes
-   local edits only. No branch, commit, push, PR or dispatch is created.
-3. Check the caller pin and active schedules in each shard. Until the caller changes,
-   a shard can keep using the old pinned poller. After the transition, a running old
-   poller may fail its final dispatch because its caller was removed.
-4. Confirm the next scheduled discovery completes and that the README lists every
-   manifest. Seed the host timer if needed. Never restart a held or disabled shard
-   as part of the rollout.
+   The helper preserves the staggered cron minute and track, regenerates the README from
+   recursive manifests, writes the single pinned caller and removes a legacy poll caller
+   if present. It makes local edits only. Review the diff before landing it.
+3. Confirm the new caller's commit SHA is reachable, then verify a read-only discovery
+   run before enabling automatic generation. An hourly schedule or a manual dispatch
+   with **poll** selected starts the monitor. Confirm the catalog polling schedule too.
+   Keep disabled shards out of the rollout and preserve existing generation holds.
 
 ## Discovery and generation
 
@@ -58,7 +62,7 @@ comparisons per version train. The anchor can start an unpublished train. Ambigu
 ordering stops discovery. iOS 17 uses an iPadOS source. Full OTA fallback and Pallas
 discovery are currently limited to opted-in macOS tracks.
 
-Only a candidate on main from a schedule or dispatch can generate. An open
+Only a candidate on main from a workflow dispatch can generate. An open
 `generation-failed` issue holds that shard. The workflow selects the first edge again,
 downloads and verifies both inputs, and runs ipsw. The wrapper rejects known volume
 and task failure diagnostics even if ipsw exits successfully and writes a partial README.

@@ -25,6 +25,7 @@ BLOCKED_REPLY = {
 def _shard_api(
     tmp_path: Path,
     *,
+    moving_head: bool = False,
     api_fails: bool = False,
     blocked: bool = False,
 ) -> dict[str, str]:
@@ -52,6 +53,11 @@ def _shard_api(
     mocks.mkdir()
     if api_fails:
         api = "echo 'HTTP 502: Bad Gateway' >&2; exit 1"
+    elif moving_head:
+        api = (
+            'printf x >> "$FIXTURE/api-calls"\n'
+            'printf \'{"sha":"%040d"}\\n\' "$(($(wc -c < "$FIXTURE/api-calls")))"'
+        )
     else:
         api = f"printf '%s\\n' '{json.dumps({'sha': HEAD})}'"
     if blocked:
@@ -65,20 +71,9 @@ def _shard_api(
         f"""
 case "$1" in
   api)
-    case "$*" in
-      *appledb/commits*) cat "$FIXTURE/appledb"; exit 0 ;;
-      *contents/track.json*)
-        id=$(echo "$*" | sed 's|.*ipsw-diffs/||; s|/contents.*||')
-        printf '{{"id":"%s","major_version":%s,"appledb_platform":"macOS"}}' \\
-          "$id" "$(echo "$id" | cut -d- -f2)"; exit 0 ;;
-      *contents/osFiles*) cat "$FIXTURE/index"; exit 0 ;;
-      *macos-15/commits*) if test -f "$FIXTURE/head"; then cat "$FIXTURE/head"; exit 0; fi ;;
-    esac
 {api}
     ;;
-  workflow)
-    printf '%s %s\\n' "$3" "$5" >> "$FIXTURE/dispatches"
-    test ! -e "$FIXTURE/fail" ;;
+  workflow) printf '%s\\n' "$3" >> "$FIXTURE/dispatches" ;;
   *) exit 9 ;;
 esac
 """,
@@ -129,54 +124,69 @@ def test_shard_inventory_fails_on_any_other_api_error(tmp_path: Path) -> None:
     assert "cannot read the main head of macos-15:\nHTTP 502: Bad Gateway" in result.stderr
 
 
-def _poll(tmp_path: Path, env: dict[str, str], revision: str) -> int:
-    fixture = tmp_path / "fixture"
-    (fixture / "appledb").write_text(revision * 40)
-    (fixture / "index").write_text(
-        json.dumps(
-            [
-                {"type": "dir", "name": "24x - 15.x", "sha": revision * 40},
-                {"type": "dir", "name": "25x - 26.x", "sha": HEAD},
-            ]
-        )
-    )
-    return subprocess.run(  # noqa: S603
-        ["bash", str(ROOT / "scripts/check-updates.sh"), str(tmp_path / "state")],
+def _poll_catalog(
+    tmp_path: Path,
+    *,
+    moving_head: bool,
+    republish: str,
+    api_fails: bool = False,
+    blocked: bool = False,
+) -> tuple[subprocess.CompletedProcess[str], list[str]]:
+    env = _shard_api(tmp_path, moving_head=moving_head, api_fails=api_fails, blocked=blocked)
+    result = subprocess.run(  # noqa: S603
+        ["bash", str(ROOT / "scripts/poll-catalog.sh")],
         cwd=tmp_path / "work",
-        env=env,
+        env={
+            **env,
+            "GITHUB_REPOSITORY": "ipsw-diffs/catalog",
+            "GH_TOKEN": "unused",
+            "POLL_INTERVAL": "1",
+            "POLL_DURATION": "3",
+            "REPUBLISH_INTERVAL": republish,
+        },
+        capture_output=True,
+        text=True,
         check=False,
-    ).returncode
+    )
+    dispatches = tmp_path / "fixture/dispatches"
+    return result, dispatches.read_text().splitlines() if dispatches.exists() else []
 
 
-def test_one_observation_dispatches_only_changed_inputs(tmp_path: Path) -> None:
-    env = _shard_api(tmp_path)
-    fixture = tmp_path / "fixture"
-    assert _poll(tmp_path, env, "a") == 0
-    assert not (fixture / "dispatches").exists()
-    (fixture / "head").write_text(json.dumps({"sha": "b" * 40}))
-    assert _poll(tmp_path, env, "b") == 0
-    assert _poll(tmp_path, env, "b") == 0
-    assert (fixture / "dispatches").read_text().splitlines() == [
-        "catalog-publish.yml ipsw-diffs/catalog",
-        "discover.yml ipsw-diffs/macos-15",
-    ]
+def test_catalog_poller_publishes_once_while_shards_stay_put(tmp_path: Path) -> None:
+    result, dispatches = _poll_catalog(tmp_path, moving_head=False, republish="100")
+
+    assert result.returncode == 0, result.stderr
+    assert dispatches == ["catalog-publish.yml"]
 
 
-def test_failed_dispatch_is_retried_and_blocked_shard_is_skipped(tmp_path: Path) -> None:
-    env = _shard_api(tmp_path, blocked=True)
-    fixture = tmp_path / "fixture"
-    assert _poll(tmp_path, env, "a") == 0
-    (fixture / "fail").touch()
-    assert _poll(tmp_path, env, "b") != 0
-    (fixture / "fail").unlink()
-    assert _poll(tmp_path, env, "b") == 0
-    assert (fixture / "dispatches").read_text().splitlines() == [
-        "discover.yml ipsw-diffs/macos-15",
-        "discover.yml ipsw-diffs/macos-15",
-    ]
-    assert not (tmp_path / "state/macos-26.policy").exists()
+def test_catalog_poller_publishes_again_when_a_shard_moves(tmp_path: Path) -> None:
+    result, dispatches = _poll_catalog(tmp_path, moving_head=True, republish="100")
+
+    assert result.returncode == 0, result.stderr
+    assert len(dispatches) >= 2  # noqa: PLR2004
 
 
-def test_unreadable_inventory_fails_without_dispatch(tmp_path: Path) -> None:
-    assert _poll(tmp_path, _shard_api(tmp_path, api_fails=True), "a") != 0
-    assert not (tmp_path / "fixture/dispatches").exists()
+def test_catalog_poller_retries_waiting_publication_on_its_interval(tmp_path: Path) -> None:
+    result, dispatches = _poll_catalog(tmp_path, moving_head=False, republish="1")
+
+    assert result.returncode == 0, result.stderr
+    assert len(dispatches) >= 2  # noqa: PLR2004
+
+
+def test_catalog_poller_publishes_the_other_shards_when_github_blocks_one(
+    tmp_path: Path,
+) -> None:
+    result, dispatches = _poll_catalog(tmp_path, moving_head=False, republish="100", blocked=True)
+
+    assert result.returncode == 0, result.stderr
+    assert dispatches == ["catalog-publish.yml"]
+    assert "could not read every shard head" not in result.stdout
+
+
+def test_catalog_poller_does_not_publish_on_unreadable_heads(tmp_path: Path) -> None:
+    result, dispatches = _poll_catalog(tmp_path, moving_head=False, republish="100", api_fails=True)
+
+    assert result.returncode != 0
+    assert dispatches == []
+    assert "::warning::could not read every shard head" in result.stdout
+    assert "::error::No successful catalog publication dispatch" in result.stdout
