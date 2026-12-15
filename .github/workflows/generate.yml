@@ -285,25 +285,18 @@ jobs:
             printf 'SOURCE_TAG=%s\n' "$source_tag"
           } >> "$GITHUB_ENV"
 
-      - name: Reject pre-existing publication state
+      - name: Check for an interrupted publication
+        id: prior
         run: |
           set -euo pipefail
           test ! -e "$DIFF_NAME"
           test ! -e "diffs/$DIFF_NAME"
           test ! -e "$MANIFESTS_DIRECTORY/$DIFF_NAME.json"
           test ! -e "provenance/$DIFF_NAME.json"
-          branch="generated/$TRACK_ID-$NEXT_BUILD"
-          if git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null 2>&1; then
-            echo "refusing to overwrite existing branch $branch" >&2
-            exit 1
-          fi
-          if git ls-remote --exit-code --tags origin "refs/tags/$SOURCE_TAG" >/dev/null 2>&1; then
-            echo "refusing to overwrite existing source tag $SOURCE_TAG" >&2
-            exit 1
-          fi
+          bash catalog/scripts/resume-generation.sh
 
       - name: Install apfs-fuse
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && steps.prior.outputs.resume == 'false'
         env:
           APFS_FUSE_SHA: 66b86bd525e8cb90f9012543be89b1f092b75cf3
         run: |
@@ -321,6 +314,7 @@ jobs:
           command -v apfs-fuse
 
       - name: Fetch symbolicator signatures
+        if: steps.prior.outputs.resume == 'false'
         run: |
           set -euo pipefail
           repo="$RUNNER_TEMP/symbolicator"
@@ -331,7 +325,7 @@ jobs:
           test "$(git -C "$repo" rev-parse HEAD)" = "$SYMBOLICATOR_COMMIT"
 
       - name: Add swap
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && steps.prior.outputs.resume == 'false'
         run: |
           set -euo pipefail
           swapdir=/mnt
@@ -352,6 +346,7 @@ jobs:
           free -h
 
       - name: Download and verify exact inputs
+        if: steps.prior.outputs.resume == 'false'
         run: |
           set -euo pipefail
           previous_dir="$RUNNER_TEMP/previous"
@@ -377,6 +372,7 @@ jobs:
           df -h "$RUNNER_TEMP"
 
       - name: Generate exact diff payload
+        if: steps.prior.outputs.resume == 'false'
         env:
           # Bounds the Go heap on the 7 GB macOS runner; an OTA diff peaked at 7.7 GB without it.
           GOMEMLIMIT: ${{ inputs.input-kind == 'ota' && '3500MiB' || '' }}
@@ -384,7 +380,7 @@ jobs:
           set -euo pipefail
           output="$RUNNER_TEMP/generated"
           mkdir -p "$output"
-          ipsw diff \
+          bash catalog/scripts/run-diff.sh \
             --device "$DEVICE" \
             --title "$PREVIOUS_VERSION ($PREVIOUS_BUILD) .vs $NEXT_VERSION ($NEXT_BUILD)" \
             --output "$output" \
@@ -408,6 +404,7 @@ jobs:
           mv "$output/$DIFF_NAME" "$DIFF_NAME"
 
       - name: Commit immutable source payload
+        if: steps.prior.outputs.resume == 'false'
         id: source
         run: |
           set -euo pipefail
@@ -419,16 +416,16 @@ jobs:
           git -c commit.gpgsign=false commit --no-gpg-sign \
             -m "Add $PLATFORM $PREVIOUS_BUILD to $NEXT_BUILD payload"
           source_commit="$(git rev-parse HEAD)"
-          if git cat-file commit "$source_commit" | grep -q '^gpgsig '; then
+          if git cat-file commit "$source_commit" | grep '^gpgsig ' >/dev/null; then
             echo "payload source commit must be unsigned" >&2
             exit 1
           fi
           git tag "$SOURCE_TAG" "$source_commit"
           printf 'commit=%s\n' "$source_commit" >> "$GITHUB_OUTPUT"
 
-      - name: Materialize canonical publication metadata
+      - name: Build the expected publication spec
         env:
-          SOURCE_COMMIT: ${{ steps.source.outputs.commit }}
+          SOURCE_COMMIT: ${{ steps.source.outputs.commit || steps.prior.outputs.commit }}
         run: |
           set -euo pipefail
           spec="$RUNNER_TEMP/$SPEC_ID.json"
@@ -467,17 +464,22 @@ jobs:
               }
             }' > "$spec"
 
-          mkdir -p diffs "$MANIFESTS_DIRECTORY" provenance "$RUNNER_TEMP/archive-specs"
+      - name: Materialize canonical publication metadata
+        if: steps.prior.outputs.resume == 'false'
+        env:
+          SOURCE_COMMIT: ${{ steps.source.outputs.commit }}
+        run: |
+          set -euo pipefail
+          spec="$RUNNER_TEMP/$SPEC_ID.json"
+          mkdir -p diffs "$MANIFESTS_DIRECTORY" provenance
           git mv "$DIFF_NAME" "diffs/$DIFF_NAME"
           uv --directory catalog run ipsw-diff-catalog materialize-manifest \
             --spec "$spec" \
             --source-repo .. \
             --output "$MANIFESTS_DIRECTORY/$DIFF_NAME.json"
 
-          cp catalog/specs/*.json "$RUNNER_TEMP/archive-specs/"
-          cp "$spec" "$RUNNER_TEMP/archive-specs/"
           uv --directory catalog run ipsw-diff-catalog render-archive \
-            --specs-dir "$RUNNER_TEMP/archive-specs" \
+            --manifests-dir "$MANIFESTS_DIRECTORY" \
             --destination-repository "https://github.com/$GITHUB_REPOSITORY" \
             --output ../README.md
 
@@ -518,7 +520,8 @@ jobs:
 
       - name: Validate publication branch
         env:
-          SOURCE_COMMIT: ${{ steps.source.outputs.commit }}
+          RESUME: ${{ steps.prior.outputs.resume }}
+          SOURCE_COMMIT: ${{ steps.source.outputs.commit || steps.prior.outputs.commit }}
         run: |
           set -euo pipefail
           spec="$RUNNER_TEMP/$SPEC_ID.json"
@@ -528,22 +531,28 @@ jobs:
             --output "$MANIFESTS_DIRECTORY/$DIFF_NAME.json" \
             --check
           uv --directory catalog run ipsw-diff-catalog render-archive \
-            --specs-dir "$RUNNER_TEMP/archive-specs" \
+            --manifests-dir "$MANIFESTS_DIRECTORY" \
             --destination-repository "https://github.com/$GITHUB_REPOSITORY" \
             --output ../README.md \
             --check
 
-          git add -- README.md "diffs/$DIFF_NAME" \
-            "$MANIFESTS_RELATIVE/$DIFF_NAME.json" "provenance/$DIFF_NAME.json"
-          git -c commit.gpgsign=false commit --no-gpg-sign \
-            -m "Publish $PLATFORM $PREVIOUS_BUILD to $NEXT_BUILD diff"
+          if [[ "$RESUME" == false ]]; then
+            git add -- README.md "diffs/$DIFF_NAME" \
+              "$MANIFESTS_RELATIVE/$DIFF_NAME.json" "provenance/$DIFF_NAME.json"
+            git -c commit.gpgsign=false commit --no-gpg-sign \
+              -m "Publish $PLATFORM $PREVIOUS_BUILD to $NEXT_BUILD diff"
+          fi
           publication_commit="$(git rev-parse HEAD)"
-          if git cat-file commit "$publication_commit" | grep -q '^gpgsig '; then
+          if git cat-file commit "$publication_commit" | grep '^gpgsig ' >/dev/null; then
             echo "publication commit must be unsigned" >&2
             exit 1
           fi
           test "$(git rev-parse "$SOURCE_COMMIT:$DIFF_NAME")" = \
             "$(git rev-parse "$publication_commit:diffs/$DIFF_NAME")"
+
+          uv --directory catalog run ipsw-diff-catalog verify \
+            --spec "$spec" --source-repo .. --destination-repo .. \
+            --destination-revision "$publication_commit" --generated
 
           inventories=()
           while IFS= read -r argument; do
@@ -564,66 +573,31 @@ jobs:
           test -z "$(git -C catalog status --porcelain=v1 --untracked-files=all)"
 
       - name: Push publication branch
-        env:
-          SOURCE_COMMIT: ${{ steps.source.outputs.commit }}
+        if: steps.prior.outputs.resume == 'false'
         run: |
           set -euo pipefail
           branch="generated/$TRACK_ID-$NEXT_BUILD"
           git push --atomic --set-upstream origin "$branch" "$SOURCE_TAG"
-          remote_tag="$(git ls-remote --tags origin "refs/tags/$SOURCE_TAG" | awk '{print $1}')"
-          test "$remote_tag" = "$SOURCE_COMMIT"
 
-      - name: Open pull request
+      - name: Open or resume and verify the publication PR
         id: pull_request
         env:
           GH_TOKEN: ${{ github.token }}
+          SOURCE_COMMIT: ${{ steps.source.outputs.commit || steps.prior.outputs.commit }}
         run: |
           set -euo pipefail
-          branch="generated/$TRACK_ID-$NEXT_BUILD"
           body="$RUNNER_TEMP/pull-request.md"
           {
-            echo "Generates the exact reviewed edge from $PREVIOUS_LABEL ($PREVIOUS_BUILD) to $NEXT_LABEL ($NEXT_BUILD)."
+            echo "Generated $PREVIOUS_LABEL ($PREVIOUS_BUILD) to $NEXT_LABEL ($NEXT_BUILD)."
             echo
-            echo "- source tag: \`$SOURCE_TAG\`"
-            echo "- generator: ipsw $IPSW_VERSION"
-            echo "- workflow run: https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-            echo "- catalog tooling: \`$CATALOG_COMMIT\`"
-            echo
-            echo "Both $INPUT_KIND inputs passed exact size and SHA-256 verification. The payload source and destination Git trees match, canonical manifest and README checks pass, both commits are unsigned, and discovery no longer queues this destination build."
-            echo
-            echo 'This workflow merges the pull request once these checks pass. Central catalog insertion remains a separate post-merge transition.'
+            echo "- Source tag: $SOURCE_TAG"
+            echo "- Catalog tooling: $CATALOG_COMMIT"
+            echo "- Provenance: provenance/$DIFF_NAME.json"
+            echo "- Validation: https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           } > "$body"
-          pr_url="$(gh pr create \
-            --repo "$GITHUB_REPOSITORY" \
-            --base main \
-            --head "$branch" \
-            --title "Add $PLATFORM $PREVIOUS_BUILD to $NEXT_BUILD diff" \
-            --body-file "$body")"
-          gh pr view "$pr_url" \
-            --repo "$GITHUB_REPOSITORY" \
-            --json baseRefName,headRefName,isDraft,state | \
-            jq --exit-status --arg branch "$branch" \
-              'select(.baseRefName == "main" and .headRefName == $branch and .isDraft == false and .state == "OPEN")' \
-              >/dev/null
-          printf 'url=%s\n' "$pr_url" >> "$GITHUB_OUTPUT"
-
-      - name: Merge the validated pull request
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_URL: ${{ steps.pull_request.outputs.url }}
-        run: |
-          set -euo pipefail
-          # Squash like the reviewed merges before it; the source tag keeps the unsigned source.
-          gh pr merge "$PR_URL" \
-            --repo "$GITHUB_REPOSITORY" \
-            --squash \
-            --match-head-commit "$(git rev-parse HEAD)"
-          gh pr view "$PR_URL" \
-            --repo "$GITHUB_REPOSITORY" \
-            --json state,mergeCommit | \
-            jq --exit-status \
-              'select(.state == "MERGED" and (.mergeCommit.oid | test("^[0-9a-f]{40}$")))' \
-              >/dev/null
+          url=$(bash catalog/scripts/publish-pr.sh "generated/$TRACK_ID-$NEXT_BUILD" \
+            "Add $PLATFORM $PREVIOUS_BUILD to $NEXT_BUILD diff" "$body")
+          printf 'url=%s\n' "$url" >> "$GITHUB_OUTPUT"
 
       - name: Publish merge handoff
         env:
@@ -635,7 +609,7 @@ jobs:
             echo
             echo "- $PREVIOUS_LABEL ($PREVIOUS_BUILD) to $NEXT_LABEL ($NEXT_BUILD)"
             echo "- permanent payload source tag: \`$SOURCE_TAG\`"
-            echo "- generator: ipsw $IPSW_VERSION"
+            echo "- generator: $(jq -r .generator.version "provenance/$DIFF_NAME.json")"
             echo "- workflow run: https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo "- pull request: $PR_URL"
             echo
@@ -650,8 +624,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          # Shards poll every five minutes; without this a lasting failure would rerun the
-          # whole generation on every poll. Callers skip generation while this issue is open.
           track="${TRACK_ID:-$GITHUB_REPOSITORY}"
           edge="${PREVIOUS_BUILD:-unresolved} to ${NEXT_BUILD:-unresolved}"
           gh label create generation-failed --repo "$GITHUB_REPOSITORY" --color B60205 \
@@ -661,7 +633,7 @@ jobs:
             echo "https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
             echo
             echo 'Automatic generation for this repository is paused while this issue is open.'
-            echo 'Close it to let the next scheduled discovery retry.'
+            echo 'Inspect the failure before closing. Preserve the branch and payload tag together.'
           } > "$RUNNER_TEMP/failure.md"
           gh issue create --repo "$GITHUB_REPOSITORY" \
             --title "Generation failed: $track $edge" \

@@ -27,6 +27,16 @@ class GeneratedShard:
 
 
 def _provenance(spec: MigrationSpec) -> JsonObject:
+    edge: JsonObject = {}
+    inputs = []
+    for side, role, release in (("from", "previous", spec.previous), ("to", "next", spec.next)):
+        source = {"url": f"https://example.com/{release.input_name}", "sha256": "c" * 64, "size": 1}
+        inputs.append({"role": role, **source})
+        edge[side] = {
+            "build": release.build,
+            "version": release.version,
+            "source": {**source, "input": release.input_name},
+        }
     return {
         "schema_version": 1,
         "catalog_commit": "c" * 40,
@@ -36,11 +46,11 @@ def _provenance(spec: MigrationSpec) -> JsonObject:
         "workflow_commit": "d" * 40,
         "generator": {"name": "ipsw", "version": "Version: test"},
         "signatures": {
-            "repository": "https://github.com/example/signatures",
+            "repository": "https://github.com/blacktop/symbolicator",
             "commit": "e" * 40,
         },
-        "discovery": {},
-        "inputs": [],
+        "discovery": {"edges": [edge], "device": spec.device, "platform": spec.platform},
+        "inputs": inputs,
     }
 
 
@@ -329,3 +339,23 @@ def test_reconcile_preflights_output_collision_before_writing(
         )
 
     assert not entries.exists()
+
+
+@pytest.mark.parametrize("field", ["build", "inputs", "signatures"])
+def test_rejects_inconsistent_generation_evidence(
+    generated_shard: GeneratedShard, tmp_path: Path, field: str
+) -> None:
+    shard = generated_shard
+    path = shard.repo / "provenance" / f"{shard.spec.source.path}.json"
+    doc = json.loads(path.read_text())
+    if field == "build":
+        doc["discovery"]["edges"][0]["to"]["build"] = "B3"
+    elif field == "inputs":
+        doc["inputs"][0]["size"] = True
+    else:
+        doc["signatures"]["commit"] = "main"
+    path.write_text(json.dumps(doc))
+    commit = commit_all(shard.repo, "change generation evidence")
+    with pytest.raises(CatalogError, match=r"endpoint|inputs differ|symbolicator"):
+        reconcile(shard.repo, commit, tmp_path / "specs", tmp_path / "entries")
+    assert not (tmp_path / "entries").exists()

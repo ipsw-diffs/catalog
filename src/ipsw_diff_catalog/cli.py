@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from datetime import date
 from pathlib import Path
@@ -11,7 +12,7 @@ from ipsw_diff_catalog.census import census
 from ipsw_diff_catalog.discovery import discover
 from ipsw_diff_catalog.model import CatalogError, MigrationSpec
 from ipsw_diff_catalog.planner import plan
-from ipsw_diff_catalog.reconcile import reconcile
+from ipsw_diff_catalog.reconcile import reconcile, validate_provenance
 from ipsw_diff_catalog.release_metadata import (
     AppleDBCoverageMissingError,
     PallasLabelSources,
@@ -61,6 +62,9 @@ def _parser() -> argparse.ArgumentParser:
     verify_parser = commands.add_parser("verify", help="verify source and destination commits")
     _add_spec_and_repositories(verify_parser, destination=True)
     verify_parser.add_argument("--destination-revision", required=True)
+    verify_parser.add_argument(
+        "--generated", action="store_true", help="also require generation evidence and payload tag"
+    )
 
     record_parser = commands.add_parser("record", help="verify and write one catalog entry")
     _add_spec_and_repositories(record_parser, destination=True)
@@ -177,9 +181,11 @@ def _add_archive_parser(
 ) -> None:
     archive_parser = commands.add_parser(
         "render-archive",
-        help="render one deterministic archive-shard README from reviewed specs",
+        help="render one shard README from merged manifests or planned migration specs",
     )
-    archive_parser.add_argument("--specs-dir", type=Path, required=True)
+    inputs = archive_parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--specs-dir", type=Path)
+    inputs.add_argument("--manifests-dir", type=Path)
     archive_parser.add_argument("--destination-repository", required=True)
     archive_parser.add_argument("--output", type=Path, required=True)
     archive_parser.add_argument("--check", action="store_true")
@@ -213,6 +219,9 @@ def _add_release_metadata_parser(
         default=Path("metadata/releases.json"),
     )
     metadata_parser.add_argument("--check", action="store_true")
+    metadata_parser.add_argument(
+        "--missing-output", type=Path, help="write unlabeled platform/build pairs on exit 3"
+    )
 
 
 def _add_spec_and_repositories(parser: argparse.ArgumentParser, *, destination: bool) -> None:
@@ -261,6 +270,7 @@ def _run_archive(arguments: argparse.Namespace) -> None:
         arguments.destination_repository,
         arguments.output,
         check=arguments.check,
+        manifests_dir=arguments.manifests_dir,
     )
     verb = "Checked" if arguments.check else "Rendered"
     print(f"{verb} {arguments.output}: diffs={count}")
@@ -373,6 +383,8 @@ def _run(arguments: argparse.Namespace) -> None:
             arguments.destination_repo,
             arguments.destination_revision,
         )
+        if arguments.generated:
+            validate_provenance(arguments.destination_repo, result.destination_commit, spec)
         print(
             f"Verified {spec.identifier}: tree={result.source.tree} "
             f"files={result.source.file_count} bytes={result.source.logical_bytes} "
@@ -431,9 +443,12 @@ EXIT_WAIT_FOR_APPLEDB = 3
 
 
 def main() -> None:
+    arguments = _parser().parse_args()
     try:
-        _dispatch(_parser().parse_args())
+        _dispatch(arguments)
     except AppleDBCoverageMissingError as error:
+        if arguments.missing_output:
+            arguments.missing_output.write_text(json.dumps(error.missing) + "\n", encoding="utf-8")
         print(f"waiting for AppleDB: {error}", file=sys.stderr)
         raise SystemExit(EXIT_WAIT_FOR_APPLEDB) from error
     except CatalogError as error:

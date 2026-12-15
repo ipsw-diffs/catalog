@@ -8,6 +8,7 @@ import pytest
 
 from ipsw_diff_catalog.archive import archive_readme, load_archive_specs, render_archive
 from ipsw_diff_catalog.model import CatalogError
+from ipsw_diff_catalog.verify import validate_source
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -218,3 +219,37 @@ def test_archive_rejects_duplicate_source_and_destination_path(
 
     with pytest.raises(CatalogError, match="source path"):
         load_archive_specs(specs, repositories.spec.destination.repository)
+
+
+def test_render_merged_manifest_index_includes_nested_reports_and_renamed_shard(
+    repositories: Repositories, tmp_path: Path
+) -> None:
+    spec = repositories.spec
+    inv = validate_source(spec, repositories.source)
+    nested = replace(
+        spec,
+        identifier="ios-1.0-device-b",
+        source=replace(spec.source, path="device/report", repository="https://github.com/old/data"),
+        destination=replace(
+            spec.destination,
+            payload_path="diffs/device/report",
+            entrypoint="diffs/device/report/TOC.md",
+            manifest_path="manifests/device/report.json",
+        ),
+    )
+    for item in (spec, nested):
+        manifest = tmp_path / item.destination.manifest_path
+        manifest.parent.mkdir(parents=True, exist_ok=True)
+        manifest.write_text(json.dumps(item.manifest(inv)))
+        report = tmp_path / item.entrypoint
+        report.parent.mkdir(parents=True)
+        report.write_text("report")
+    directory = tmp_path / "manifests"
+    output = tmp_path / "README.md"
+    repo = "https://github.com/renamed/ios-1"
+    render_archive(None, repo, output, check=False, manifests_dir=directory)
+    assert output.read_text() == archive_readme((spec, nested))
+    render_archive(None, repo, output, check=True, manifests_dir=directory)
+    (tmp_path / nested.entrypoint).unlink()
+    with pytest.raises(CatalogError, match="missing report"):
+        render_archive(None, repo, output, check=True, manifests_dir=directory)

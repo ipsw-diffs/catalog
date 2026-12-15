@@ -1,0 +1,9 @@
+# actionlint 1.7.12 lacks GitHub.com's reusable workflow identity fields.
+# https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#job-context
+paths:
+  .github/workflows/discover.yml:
+    ignore:
+      - '^property "workflow_(repository|sha)" is not defined in object type \{check_run_id:'
+  .github/workflows/generate.yml:
+    ignore:
+      - '^property "workflow_(repository|sha)" is not defined in object type \{check_run_id:'

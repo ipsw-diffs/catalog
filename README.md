@@ -388,8 +388,9 @@ The reviewed plan remains below `migration/` for
 deterministic planner checks; after destination verification, published copies
 move to `specs/` beside their matching catalog entries.
 
-`render-archive` selects one exact destination repository from reviewed specs
-and writes or checks its deterministic shard README. Rows are grouped by device
+`render-archive` builds the shard README from all nested manifests and checks
+each report exists. Migration planning can instead select one exact destination
+repository from reviewed specs. Rows are grouped by device
 and source path without claiming that branched historical data is one release
 sequence. Specs may name multiple immutable source repositories, but must share
 one platform, major version, and destination repository. It does not inspect a
@@ -419,8 +420,7 @@ a pull request.
 ## Ordered read-only discovery
 
 `discover` reads one schema-v2 iOS, iPadOS-routed iOS, or macOS track policy,
-requires its immutable activation anchor to be a merged manifest endpoint, and
-reads release facts
+checks its activation anchor against AppleDB, and reads release facts
 from one exact AppleDB Git commit. A separately captured `ipsw dl appledb`
 inventory must confirm the active Apple URL, size, and SHA-256 for every selected
 build. The command treats merged manifests as per-version-train heads, so a

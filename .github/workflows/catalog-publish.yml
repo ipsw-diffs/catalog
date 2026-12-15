@@ -2,8 +2,7 @@ name: Publish merged shard diffs to catalog
 
 on:
   schedule:
-    # A backstop only: catalog-poll.yml dispatches this within minutes of a shard merge, while
-    # GitHub runs this schedule hours late.
+    # Retry missed dispatches and builds still waiting for release labels.
     - cron: "17 * * * *"
   workflow_dispatch:
 
@@ -185,6 +184,7 @@ jobs:
             uv run ipsw-diff-catalog release-metadata \
               --appledb-repo "$RUNNER_TEMP/appledb" \
               --appledb-commit "$APPLEDB_COMMIT" \
+              --missing-output "$RUNNER_TEMP/missing.json" \
               --output metadata/releases.json \
               ${arguments[@]+"${arguments[@]}"}
           }
@@ -202,9 +202,14 @@ jobs:
             fi
           fi
           if [ "$status" -eq 3 ]; then
-            echo "::notice::neither AppleDB nor Pallas labels a merged build yet; publication waits"
-            echo 'ready=false' >> "$GITHUB_OUTPUT"
-            exit 0
+            bash scripts/defer-unlabeled.sh
+            remaining=$(git ls-files --others --exclude-standard -- entries)
+            if [[ -z "$remaining" ]]; then
+              echo 'ready=false' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            status=0
+            release_metadata || status=$?
           fi
           if [ "$status" -ne 0 ]; then
             exit "$status"
@@ -226,7 +231,8 @@ jobs:
           fi
           while IFS= read -r path; do
             case "$path" in
-              README.md|catalog.json|metadata/releases.json|entries/*.json|specs/*.json) ;;
+              README.md|catalog.json|metadata/releases.json|metadata/releases.pallas.json) ;;
+              entries/*.json|specs/*.json) ;;
               *) echo "unexpected publication path: $path" >&2; exit 1 ;;
             esac
           done <<< "$changed"
@@ -268,6 +274,9 @@ jobs:
         run: |
           set -euo pipefail
           git add -- README.md catalog.json metadata/releases.json entries specs
+          if [[ -f metadata/releases.pallas.json ]]; then
+            git add -- metadata/releases.pallas.json
+          fi
           git diff --cached --check
           git diff --cached --quiet && {
             echo "publication candidate has no staged changes" >&2
@@ -276,16 +285,11 @@ jobs:
           tree=$(git write-tree)
           [[ "$tree" =~ ^[0-9a-f]{40}$ ]]
           branch="generated/catalog-${tree:0:12}"
-          if git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null 2>&1; then
-            echo "publication branch already exists: $branch" >&2
-            exit 1
-          fi
-          git switch --create "$branch"
           git -c user.name='github-actions[bot]' \
             -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             -c commit.gpgsign=false commit --no-gpg-sign \
             --message='Catalog merged shard diffs'
-          if git cat-file commit HEAD | grep --quiet '^gpgsig '; then
+          if git cat-file commit HEAD | grep '^gpgsig ' >/dev/null; then
             echo "publication commit is unexpectedly signed" >&2
             exit 1
           fi
@@ -315,35 +319,16 @@ jobs:
           } > "$RUNNER_TEMP/pull-request.md"
           printf 'branch=%s\n' "$branch" >> "$GITHUB_OUTPUT"
 
-      - name: Push branch and open pull request
-        id: pull_request
+      - name: Publish or resume the validated catalog tree
         if: steps.labels.outputs.ready == 'true'
         env:
           BRANCH: ${{ steps.commit.outputs.branch }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          git push --atomic origin "HEAD:refs/heads/$BRANCH"
-          url=$(gh pr create \
-            --base main \
-            --head "$BRANCH" \
-            --title 'Catalog merged shard diffs' \
-            --body-file "$RUNNER_TEMP/pull-request.md")
-          printf 'pull request: %s\n' "$url"
-          printf 'url=%s\n' "$url" >> "$GITHUB_OUTPUT"
-
-      - name: Merge the validated pull request
-        if: steps.labels.outputs.ready == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_URL: ${{ steps.pull_request.outputs.url }}
-        run: |
-          set -euo pipefail
-          gh pr merge "$PR_URL" --squash --match-head-commit "$(git rev-parse HEAD)"
-          gh pr view "$PR_URL" --json state,mergeCommit |
-            jq --exit-status \
-              'select(.state == "MERGED" and (.mergeCommit.oid | test("^[0-9a-f]{40}$")))' \
-              >/dev/null
+          bash scripts/catalog-branch.sh
+          bash scripts/publish-pr.sh "$BRANCH" 'Catalog merged shard diffs' \
+            "$RUNNER_TEMP/pull-request.md"
 
       - name: Start the social publisher
         if: steps.labels.outputs.ready == 'true'

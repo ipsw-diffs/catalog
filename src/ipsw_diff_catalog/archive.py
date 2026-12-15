@@ -2,7 +2,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ipsw_diff_catalog.model import CatalogError, MigrationSpec
+from ipsw_diff_catalog.model import CatalogError, MigrationSpec, read_json_object
+from ipsw_diff_catalog.reconcile import spec_from_manifest
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -137,14 +138,32 @@ def archive_readme(specifications: tuple[MigrationSpec, ...]) -> str:
     return "\n".join(lines)
 
 
+def _merged_specs(manifests: Path, destination: str) -> tuple[MigrationSpec, ...]:
+    root = manifests.parent
+    specs = []
+    for path in sorted(manifests.rglob("*.json")):
+        relative = path.relative_to(root).as_posix()
+        spec = spec_from_manifest(read_json_object(path), relative, destination=destination)
+        if not (root / spec.entrypoint).is_file():
+            raise CatalogError(f"{relative} references missing report {spec.entrypoint}")
+        specs.append(spec)
+    return tuple(specs)
+
+
 def render_archive(
-    specs_dir: Path,
+    specs_dir: Path | None,
     destination_repository: str,
     output: Path,
     *,
     check: bool,
+    manifests_dir: Path | None = None,
 ) -> int:
-    specifications = load_archive_specs(specs_dir, destination_repository)
+    if manifests_dir is not None and specs_dir is None:
+        specifications = _merged_specs(manifests_dir, destination_repository)
+    elif specs_dir is not None and manifests_dir is None:
+        specifications = load_archive_specs(specs_dir, destination_repository)
+    else:
+        raise CatalogError("choose exactly one archive input directory")
     content = archive_readme(specifications)
     if check:
         try:

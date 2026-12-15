@@ -627,7 +627,7 @@ def _manifest_inventory(
     policy: TrackPolicy,
 ) -> tuple[frozenset[str], frozenset[tuple[str, str]]]:
     try:
-        paths = sorted(manifests_dir.glob("*.json"))
+        paths = sorted(manifests_dir.rglob("*.json"))
     except OSError as error:
         raise CatalogError(f"cannot list manifests in {manifests_dir}: {error}") from error
     if not paths:

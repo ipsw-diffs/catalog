@@ -178,6 +178,10 @@ class PallasLabelSources:
 class AppleDBCoverageMissingError(CatalogError):
     """AppleDB has no record yet for a catalog build; publication should retry later."""
 
+    def __init__(self, missing: list[tuple[str, str]]) -> None:
+        super().__init__(f"AppleDB coverage differs: missing={missing}, ambiguous=[]")
+        self.missing = missing
+
 
 def _candidate_paths(
     repo: Path,
@@ -203,16 +207,12 @@ def _candidate_paths(
 
 def _pallas_record(
     requirement: _RequiredRelease,
-    entries: list[tuple[JsonObject, str]],
+    entries: list[JsonObject],
     observed_on: date | None,
 ) -> ReleaseRecord | None:
     """Labels a build from Pallas when every OTA Apple serves for it agrees on the label."""
-    labels: set[tuple[str, str, str, object]] = set()
-    for entry, _context in entries:
-        if entry.get("os") != requirement.appledb_platform:
-            continue
-        if entry.get("build") != requirement.build:
-            continue
+    labels: set[tuple[str, str, str, str | None]] = set()
+    for entry in entries:
         label = display_version(entry)
         channel = entry.get("channel")
         if label is None or not isinstance(channel, dict):
@@ -220,7 +220,10 @@ def _pallas_record(
         documentation_id = channel.get("documentation_id")
         if not isinstance(documentation_id, str):
             return None
-        labels.add((label, str(channel.get("kind")), documentation_id, entry.get("posting_date")))
+        posting = entry.get("posting_date")
+        if posting is not None:
+            posting = _string(posting, f"Pallas {requirement.build} posting_date")
+        labels.add((label, str(channel.get("kind")), documentation_id, posting))
     if len(labels) != 1:
         return None
     label, kind, documentation_id, posting_date = labels.pop()
@@ -244,12 +247,68 @@ def _pallas_record(
     )
 
 
+def _matches(release: _RequiredRelease, entries: list[tuple[JsonObject, str]]) -> list[JsonObject]:
+    return [
+        item
+        for item, _ in entries
+        if item.get("os") == release.appledb_platform and item.get("build") == release.build
+    ]
+
+
+def _observation_date(item: JsonObject, path: Path) -> date | None:
+    day = item.get("observed_on")
+    if day is None:
+        return None
+    try:
+        return date.fromisoformat(_string(day, f"{path} observed_on"))
+    except ValueError as error:
+        raise CatalogError(f"{path} invalid observation date: {day}") from error
+
+
+def _label_evidence(
+    required: dict[tuple[str, str], _RequiredRelease],
+    missing: list[tuple[str, str]],
+    pallas: PallasLabelSources,
+    path: Path,
+) -> tuple[dict[tuple[str, str], ReleaseRecord], list[JsonObject]]:
+    # Pin only the fields used to derive the label. Seeds without a posting date must
+    # replay with the day of the original observation, even on a later catalog run.
+    saved = read_pallas_entries((path,)) if path.exists() else []
+    live = read_pallas_entries(pallas.paths) if missing else []
+    evidence: list[JsonObject] = []
+    labeled = {}
+    for key in missing:
+        release = required[key]
+        prior = _matches(release, saved)
+        entries = prior or _matches(release, live)
+        observed = _observation_date(prior[0], path) if prior else pallas.observed_on
+        record = _pallas_record(release, entries, observed)
+        if record is None:
+            continue
+        labeled[key] = record
+        evidence.append(
+            {
+                "os": release.appledb_platform,
+                "build": release.build,
+                "version": release.version,
+                "channel": {
+                    "kind": record.to_object()["channel"],
+                    "documentation_id": record.source_path.removeprefix("pallas:"),
+                },
+                "posting_date": entries[0].get("posting_date"),
+                "observed_on": observed.isoformat() if observed else None,
+            }
+        )
+    return labeled, evidence
+
+
 def _load_records(
     repo: Path,
     commit: str,
     required: dict[tuple[str, str], _RequiredRelease],
     pallas: PallasLabelSources,
-) -> tuple[ReleaseRecord, ...]:
+    evidence_path: Path,
+) -> tuple[tuple[ReleaseRecord, ...], list[JsonObject]]:
     candidates = _candidate_paths(repo, commit, required)
     missing = sorted(key for key, paths in candidates.items() if not paths)
     ambiguous = sorted((key, paths) for key, paths in candidates.items() if len(paths) > 1)
@@ -264,12 +323,7 @@ def _load_records(
         for key, requirement in required.items()
         if key not in missing
     ]
-    entries = read_pallas_entries(pallas.paths) if missing else []
-    labeled = {
-        key: record
-        for key in missing
-        if (record := _pallas_record(required[key], entries, pallas.observed_on)) is not None
-    }
+    labeled, evidence = _label_evidence(required, missing, pallas, evidence_path)
     # A stale documentation ID would repeat an earlier seed's label, so a label another
     # build already has means waiting for AppleDB's curated one.
     taken = [(record.platform, record.display_version) for record in records]
@@ -281,11 +335,10 @@ def _load_records(
         or taken.count((labeled[key].platform, labeled[key].display_version)) > 1
     ]
     if unlabeled:
-        raise AppleDBCoverageMissingError(
-            f"AppleDB coverage differs: missing={unlabeled}, ambiguous=[]"
-        )
+        raise AppleDBCoverageMissingError(unlabeled)
     records.extend(labeled.values())
-    return tuple(sorted(records, key=lambda item: (_PLATFORM_ORDER[item.platform], item.build)))
+    ordered = sorted(records, key=lambda item: (_PLATFORM_ORDER[item.platform], item.build))
+    return tuple(ordered), evidence
 
 
 def _registry_object(commit: str, records: tuple[ReleaseRecord, ...]) -> JsonObject:
@@ -328,7 +381,13 @@ def import_release_metadata(  # noqa: PLR0913 - the CLI's flags, passed through
     require_origin(repo, _APPLEDB_REPOSITORY, "AppleDB")
     commit = resolve_commit(repo, appledb_commit)
     required = _required_releases(entries_dir)
-    records = _load_records(repo, commit, required, pallas or PallasLabelSources())
+    evidence_path = output.with_suffix(".pallas.json")
+    records, evidence = _load_records(
+        repo, commit, required, pallas or PallasLabelSources(), evidence_path
+    )
+    if evidence or evidence_path.exists():
+        content = canonical_json({"schema_version": 1, "otas": evidence})
+        _write_or_check(evidence_path, content, check=check)
     _write_or_check(output, canonical_json(_registry_object(commit, records)), check=check)
     return ReleaseMetadataResult(
         output=output,

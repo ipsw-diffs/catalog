@@ -378,6 +378,10 @@ def test_import_labels_a_build_appledb_lacks_from_pallas(
 
     import_release_metadata(entries, appledb, commit, output, check=False, pallas=pallas)
     import_release_metadata(entries, appledb, commit, output, check=True, pallas=pallas)
+    import_release_metadata(entries, appledb, commit, output, check=True)
+    evidence = json.loads((tmp_path / "releases.pallas.json").read_text())
+    assert "url" not in evidence["otas"][0]
+    assert evidence["otas"][0]["observed_on"] == "2026-11-17"
 
     assert json.loads(output.read_text())["releases"][1] == {
         "platform": "iOS",
@@ -474,3 +478,23 @@ def test_cli_labels_builds_from_pallas_sources(
 
     assert "releases=2 betas=2" in capsys.readouterr().out
     assert json.loads(output.read_text())["releases"][1]["released"] == "2026-11-17"
+
+
+def test_pallas_evidence_detects_drift_and_retires_when_appledb_catches_up(
+    tmp_path: Path,
+) -> None:
+    entries, repo, commit = _fixture_without_a2(tmp_path)
+    sources = PallasLabelSources(
+        (_pallas_file(tmp_path / "pallas.json", _pallas_ota()),), date(2026, 11, 17)
+    )
+    output = tmp_path / "releases.json"
+    import_release_metadata(entries, repo, commit, output, check=False, pallas=sources)
+    evidence = tmp_path / "releases.pallas.json"
+    evidence.write_text(evidence.read_text().replace("2026-11-17", "2026-11-19"))
+    with pytest.raises(CatalogError, match="stale"):
+        import_release_metadata(entries, repo, commit, output, check=True)
+
+    complete = git(repo, "rev-parse", "HEAD^")
+    import_release_metadata(entries, repo, complete, output, check=False)
+    assert json.loads(evidence.read_text())["otas"] == []
+    import_release_metadata(entries, repo, complete, output, check=True)
