@@ -328,10 +328,11 @@ Catalog records retain the verified tree IDs and provenance.
 </details>
 
 <details>
-<summary><strong>macOS 15</strong> · 18 diffs</summary>
+<summary><strong>macOS 15</strong> · 19 diffs</summary>
 
 | Device | Comparison | Integrity |
 | --- | --- | --- |
+| `Mac16,1` | [15.8.4 (24H326) → 15.8.5 beta (24H5411b)](https://github.com/ipsw-diffs/macos-15/blob/0b805bab6fe37469083f73378b9779f0984898c5/diffs/15_8_4_24H326_vs_15_8_5_24H5411b/README.md) | `58319675f2ae` · 1,225 files · 1,551,251 bytes · [manifest](https://github.com/ipsw-diffs/macos-15/blob/0b805bab6fe37469083f73378b9779f0984898c5/manifests/15_8_4_24H326_vs_15_8_5_24H5411b.json) |
 | `Mac16,1` | [15.8.4 RC 2 (24H322) → 15.8.4 (24H326)](https://github.com/ipsw-diffs/macos-15/blob/801587472d0ff2a8c319c53cd85255b6372e97f3/diffs/15_8_4_24H322_vs_15_8_4_24H326/README.md) | `dc032eb88d61` · 905 files · 915,705 bytes · [manifest](https://github.com/ipsw-diffs/macos-15/blob/801587472d0ff2a8c319c53cd85255b6372e97f3/manifests/15_8_4_24H322_vs_15_8_4_24H326.json) |
 | `Mac16,1` | [15.8.4 RC (24H319) → 15.8.4 RC 2 (24H322)](https://github.com/ipsw-diffs/macos-15/blob/c99f2f9101899605096090fea5ff167180c205ce/diffs/15_8_4_24H319_vs_15_8_4_24H322/README.md) | `7f8a6c4dcf00` · 339 files · 274,148 bytes · [manifest](https://github.com/ipsw-diffs/macos-15/blob/c99f2f9101899605096090fea5ff167180c205ce/manifests/15_8_4_24H319_vs_15_8_4_24H322.json) |
 | `Mac16,1` | [15.8.3 (24H241) → 15.8.4 RC (24H319)](https://github.com/ipsw-diffs/macos-15/blob/1931dc551e746c4923b6f3ec83d01c680d54fac2/diffs/15_8_3_24H241_vs_15_8_4_24H319/README.md) | `6ff9e1895512` · 2,536 files · 17,243,289 bytes · [manifest](https://github.com/ipsw-diffs/macos-15/blob/1931dc551e746c4923b6f3ec83d01c680d54fac2/manifests/15_8_3_24H241_vs_15_8_4_24H319.json) |

@@ -2192,6 +2192,16 @@
     },
     {
       "beta": true,
+      "build": "24H5411b",
+      "channel": "beta",
+      "display_version": "15.8.5 beta",
+      "platform": "macOS",
+      "rc": false,
+      "released": "2026-12-15",
+      "source_path": "osFiles/macOS/24x - 15.x/24H5411b.json"
+    },
+    {
+      "beta": true,
       "build": "25D5087f",
       "channel": "beta",
       "display_version": "26.3 beta",
@@ -2633,7 +2643,7 @@
   ],
   "schema_version": 1,
   "source": {
-    "commit": "99a7bcdfab10f79247b1bb979f6f217f7f4f79e5",
+    "commit": "c19a507134dfe7670c802041614fe5f836b840ea",
     "repository": "https://github.com/littlebyteorg/appledb"
   }
 }
