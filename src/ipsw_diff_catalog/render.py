@@ -123,17 +123,47 @@ def _release_text(
     return f"{label.display_version} ({build})"
 
 
+def _blocked(entry: CatalogEntry) -> bool:
+    return entry.destination_repository in {
+        "https://github.com/ipsw-diff/ios-26",
+        "https://github.com/ipsw-diffs/ios-26",
+    }
+
+
+def _report_link(entry: CatalogEntry, text: str) -> str:
+    if _blocked(entry):
+        source = entry.source
+        if source.repository != "https://github.com/blacktop/ipsw-diffs":
+            return f"{text} (unavailable)"
+        name = entry.entrypoint.rsplit("/", 1)[-1]
+        return f"[{text}]({source.repository}/blob/{source.commit}/{source.path}/{name})"
+    return (
+        f"[{text}]({entry.destination_repository}/blob/"
+        f"{entry.destination_commit}/{entry.entrypoint})"
+    )
+
+
 def _append_table(
     lines: list[str],
     entries: list[CatalogEntry],
     labels: dict[ReleaseKey, ReleaseLabel],
 ) -> None:
+    if any(_blocked(entry) for entry in entries):
+        lines.extend(
+            [
+                "The iOS 26 shard is offline. Available links open the original legacy reports.",
+                "Catalog records retain the verified tree IDs and provenance.",
+                "",
+            ]
+        )
     lines.extend(_TABLE_HEADER)
     for entry in sorted(entries, key=_release_key, reverse=True):
         manifest = (
             f"[manifest]({entry.destination_repository}/blob/"
             f"{entry.destination_commit}/{entry.manifest_path})"
         )
+        if _blocked(entry):
+            manifest = f"[record](entries/{entry.identifier}.json)"
         integrity = (
             f"`{entry.inventory.tree[:12]}` · {entry.inventory.file_count:,} files · "
             f"{entry.inventory.logical_bytes:,} bytes · {manifest}"
@@ -147,11 +177,7 @@ def _comparison_link(
 ) -> str:
     previous = _release_text(entry.platform, entry.previous, labels, code_build=False)
     following = _release_text(entry.platform, entry.next, labels, code_build=False)
-    return (
-        f"[{previous} → {following}]"
-        f"({entry.destination_repository}/blob/"
-        f"{entry.destination_commit}/{entry.entrypoint})"
-    )
+    return _report_link(entry, f"{previous} → {following}")
 
 
 def _latest_lines(
@@ -165,10 +191,7 @@ def _latest_lines(
     for entry in newest:
         previous = _release_text(entry.platform, entry.previous, labels, code_build=True)
         following = _release_text(entry.platform, entry.next, labels, code_build=True)
-        lines.append(
-            f"- [{following}]({entry.destination_repository}/blob/"
-            f"{entry.destination_commit}/{entry.entrypoint}) ← {previous}"
-        )
+        lines.append(f"- {_report_link(entry, following)} ← {previous}")
     return lines
 
 

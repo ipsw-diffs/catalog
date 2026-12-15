@@ -354,3 +354,16 @@ def test_checked_in_release_registry_exactly_covers_the_real_catalog() -> None:
     assert set(labels) == expected_endpoints
     assert sum(channel_counts.values()) == len(labels)
     assert all(count > 0 for count in channel_counts.values())
+
+
+def test_ios_26_links_only_to_available_immutable_sources() -> None:
+    entries = tuple(entry for entry in load_entries(Path("entries")) if entry.shard == "ios-26")
+    readme = render_readme(entries, _labels(entries))
+    assert "github.com/ipsw-diff/ios-26/blob/" not in readme
+    assert "github.com/ipsw-diffs/ios-26/blob/" not in readme
+    for entry in entries:
+        if entry.source.repository == "https://github.com/blacktop/ipsw-diffs":
+            assert f"/blob/{entry.source.commit}/{entry.source.path}/README.md" in readme
+        else:
+            assert f"({entry.next.build}) (unavailable)" in readme
+        assert f"(entries/{entry.identifier}.json)" in readme
