@@ -18,8 +18,7 @@ _INPUT_HEADINGS = {
 }
 _REDIRECT_PREFIX = "# ⚠️ Please see corrected "
 _INPUT_COUNT = 2
-# Discovery names full-OTA inputs `<device>_<version>_<build>_OTA.zip`.
-_INPUT_SUFFIXES = (".ipsw", "_OTA.zip")
+_OTA_SUFFIXES = ("_OTA.zip", "_OTA.aea")
 
 
 class SourceReadmeError(CatalogError):
@@ -92,16 +91,12 @@ def _parse_inputs(lines: list[str]) -> tuple[str, tuple[str, str]]:
                 "source report inputs differ: each input must be one exact code-formatted bullet",
             )
         input_names.append(match.group(1))
-    suffixes = [
-        next((suffix for suffix in _INPUT_SUFFIXES if name.endswith(suffix)), None)
-        for name in input_names
-    ]
-    if None in suffixes:
+    if not all(name.endswith((".ipsw", *_OTA_SUFFIXES)) for name in input_names):
         raise SourceReadmeError(
             "non-ipsw-inputs",
             "source report input section contains a non-IPSW artifact",
         )
-    if suffixes[0] != suffixes[1]:
+    if input_names[0].endswith(".ipsw") != input_names[1].endswith(".ipsw"):
         raise SourceReadmeError(
             "mixed-inputs",
             "source report inputs differ in kind: diff two IPSWs or two full OTAs",

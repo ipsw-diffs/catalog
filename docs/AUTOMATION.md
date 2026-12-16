@@ -29,7 +29,8 @@ The catalog's `catalog-poll.yml` checks shard revisions every five minutes and d
 publication when they change. It also retries every 30 minutes for pending labels.
 Catalog publication and social reporting retain their hourly backup schedules.
 
-Successful monitors dispatch their successors within the hosted job limit. Cancellation
+A monitor that completes its polling window starts the next worker. A failed final check
+marks the run failed even if earlier samples succeeded. The handoff still runs. Cancellation
 and setup failures leave recovery to the next scheduled run. The five-minute interval
 is a target, subject to GitHub scheduling and query time. Nine enabled shards plus the
 catalog occupy about ten hosted Linux runners continuously. No host timer is required.
@@ -60,7 +61,11 @@ The authoritative platform, device, major, anchor and OTA setting are in each sh
 digests against the ipsw inventory, and uses merged build pairs to determine missing
 comparisons per version train. The anchor can start an unpublished train. Ambiguous
 ordering stops discovery. iOS 17 uses an iPadOS source. Full OTA fallback and Pallas
-discovery are currently limited to opted-in macOS tracks.
+discovery are currently limited to opted-in macOS tracks. Each full OTA keeps its ZIP
+or AEA extension. A single comparison can span both containers. For AEA inputs the
+runner looks up optional AppleDB metadata by exact source URL at the discovery commit
+and supplies it privately to ipsw under the local input name. The temporary file is
+removed on exit. Download sizes and SHA-256 checks apply to both containers.
 
 Only a candidate on main from a workflow dispatch can generate. An open
 `generation-failed` issue holds that shard. The workflow selects the first edge again,

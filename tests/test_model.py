@@ -103,7 +103,8 @@ def test_spec_rejects_unsupported_routing(
         ("Mac17,6_1.0_A1_OTA.zip", True),
         ("UniversalMac_1.0_A1_Restore.ipsw", True),
         ("a3cdb8a53ac6beaaf73701ffa54b184b0de8e3a0.zip", False),
-        ("Mac17,6_1.0_A1_OTA.aea", False),
+        ("Mac17,6_1.0_A1_OTA.aea", True),
+        ("Mac17,6_1.0_A1_Restore.aea", False),
     ],
 )
 def test_spec_accepts_ipsw_and_named_full_ota_inputs(

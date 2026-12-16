@@ -865,10 +865,10 @@ def test_discover_rejects_ota_hash_mutation(tmp_path: Path) -> None:
         _discover_with_ota(fixture)
 
 
-def test_discover_rejects_ota_url_not_named_by_digest(tmp_path: Path) -> None:
+def test_discover_rejects_unsupported_ota_container(tmp_path: Path) -> None:
     ota_only = _Release("27.1.1", "C2", "2026-09-08")
     renamed = _ota_source(ota_only)
-    renamed["links"] = [{"url": "https://updates.cdn-apple.com/fixture/C2.zip", "active": True}]
+    renamed["links"] = [{"url": "https://updates.cdn-apple.com/fixture/C2.pkg", "active": True}]
     fixture = _macos_fixture(
         tmp_path,
         {
@@ -1053,3 +1053,28 @@ def test_discover_requires_ota_fallback_for_pallas(tmp_path: Path) -> None:
             fixture.sources,
             pallas_sources=(pallas,),
         )
+
+
+def test_ota_train_can_change_containers_without_changing_source_kind(tmp_path: Path) -> None:
+    beta = _Release("27.1.1 beta", "C2", "2026-09-08", beta=True)
+    final = _Release("27.1.1", "C3", "2026-09-10")
+    records = _mac_anchor_records()
+    for release in (beta, final):
+        source = _ota_source(release)
+        digest = hashlib.sha256(release.build.encode()).hexdigest()
+        source["links"] = [
+            {
+                "url": f"https://updates.cdn-apple.com/fixture/{digest}.aea",
+                "active": True,
+                "decryptionKey": "fixture-only",
+            }
+        ]
+        records[release] = (source,)
+    decision = _discover_with_ota(_macos_fixture(tmp_path, records))
+    assert [edge.to_object()["kind"] for edge in decision.edges] == ["ota", "ota"]
+    first, second = decision.edges
+    assert first.previous.source.input.endswith("_C1_OTA.zip")
+    assert first.next.source.input == "Mac1,1_27.1.1_C2_OTA.aea"
+    assert second.previous.source == first.next.source
+    assert second.next.source.input.endswith("_C3_OTA.aea")
+    assert "fixture-only" not in decision.to_json()

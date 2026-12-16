@@ -142,6 +142,7 @@ def _poll_catalog(
             "GH_TOKEN": "unused",
             "POLL_INTERVAL": "1",
             "POLL_DURATION": "3",
+            "GITHUB_OUTPUT": str(tmp_path / "output"),
             "REPUBLISH_INTERVAL": republish,
         },
         capture_output=True,
@@ -189,4 +190,5 @@ def test_catalog_poller_does_not_publish_on_unreadable_heads(tmp_path: Path) -> 
     assert result.returncode != 0
     assert dispatches == []
     assert "::warning::could not read every shard head" in result.stdout
-    assert "::error::No successful catalog publication dispatch" in result.stdout
+    assert "::error::The last catalog check failed" in result.stdout
+    assert (tmp_path / "output").read_text().strip() == "finished=true"

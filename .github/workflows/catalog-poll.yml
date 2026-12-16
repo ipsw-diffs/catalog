@@ -37,6 +37,7 @@ jobs:
           persist-credentials: false
 
       - name: Poll every five minutes
+        id: monitor
         env:
           GH_TOKEN: ${{ github.token }}
           POLL_INTERVAL: "300"
@@ -45,6 +46,8 @@ jobs:
         run: bash scripts/poll-catalog.sh
 
       - name: Start the next poller
+        if: >-
+          ${{ !cancelled() && steps.monitor.outputs.finished == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run catalog-poll.yml --repo "$GITHUB_REPOSITORY" --ref main

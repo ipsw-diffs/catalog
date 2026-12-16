@@ -300,8 +300,13 @@ def _replace_inputs(repositories: Repositories, previous: str, next_input: str) 
     return MigrationSpec.from_object(value)
 
 
-def test_full_ota_inputs_validate(repositories: Repositories) -> None:
-    spec = _replace_inputs(repositories, "Device1,1_1.0_A1_OTA.zip", "Device1,1_1.1_A2_OTA.zip")
+@pytest.mark.parametrize(
+    ("old", "new"), [("zip", "zip"), ("zip", "aea"), ("aea", "zip"), ("aea", "aea")]
+)
+def test_full_ota_inputs_validate(repositories: Repositories, old: str, new: str) -> None:
+    spec = _replace_inputs(
+        repositories, f"Device1,1_1.0_A1_OTA.{old}", f"Device1,1_1.1_A2_OTA.{new}"
+    )
 
     validate_source(spec, repositories.source)
 

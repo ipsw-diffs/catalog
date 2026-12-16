@@ -22,7 +22,7 @@ _PATH_PART = re.compile(r"[A-Za-z0-9][A-Za-z0-9,._+@-]*")
 _VERSION = re.compile(r"[0-9]+(?:\.[0-9]+)*(?: [A-Za-z0-9]+)*")
 _BUILD = re.compile(r"[A-Za-z0-9]+")
 _DEVICE = re.compile(r"[A-Za-z0-9][A-Za-z0-9,._-]*")
-_INPUT_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9,._+-]*(?:\.ipsw|_OTA\.zip)")
+_INPUT_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9,._+-]*(?:\.ipsw|_OTA\.(?:zip|aea))")
 
 
 class _DuplicateJsonKeyError(ValueError):

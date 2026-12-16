@@ -324,3 +324,57 @@ def test_generator_rejects_incomplete_output_even_if_a_report_exists(
     )
     assert (result.returncode == 0) is passes
     assert log in result.stdout
+
+
+@pytest.mark.parametrize("failure", [False, True])
+def test_aea_metadata_is_private_pinned_and_temporary(tmp_path: Path, *, failure: bool) -> None:
+    repo = tmp_path / "ipsw-config/appledb"
+    repo.parent.mkdir()
+    init_repo(repo)
+    url = "https://updates.cdn-apple.com/full.aea"
+    record = repo / "25G5511b.json"
+    links = [
+        {"active": True, "url": url, "decryptionKey": "fixture-only"},
+        {"active": True, "url": "https://example.com/other", "decryptionKey": "unrelated"},
+    ]
+    record.write_text(json.dumps({"sources": [{"type": "ota", "links": links}]}))
+    commit = commit_all(repo, "pinned OTA metadata")
+    record.write_text("{}")
+    decision = {
+        "appledb": {"commit": commit},
+        "edges": [
+            {
+                "to": {
+                    "appledb_path": record.name,
+                    "source": {"url": url, "input": "Mac17,6_26.7.5_25G5511b_OTA.aea"},
+                }
+            }
+        ],
+    }
+    (tmp_path / "discovery-before.json").write_text(json.dumps(decision))
+    tool = tmp_path / "ipsw"
+    tool.write_text("""#!/bin/sh
+set -eu
+test "$3" = --key-db
+test "$(ls -ld "$4" | cut -c1-10)" = "-rw-------"
+jq -e 'length == 1 and .[0].filename == env.NEXT_INPUT and .[0].key == "fixture-only"' "$4"
+echo verified
+exit "$RESULT"
+""")
+    tool.chmod(0o755)
+    env = {
+        **os.environ,
+        "PATH": f"{tmp_path}:{os.environ['PATH']}",
+        "RUNNER_TEMP": str(tmp_path),
+        "INPUT_KIND": "ota",
+        "PREVIOUS_INPUT": "Mac17,6_26.7.4_25G429_OTA.zip",
+        "NEXT_INPUT": "Mac17,6_26.7.5_25G5511b_OTA.aea",
+        "RESULT": "1" if failure else "0",
+    }
+    result = subprocess.run(  # noqa: S603
+        ["bash", str(SCRIPTS / "run-diff.sh")], env=env, text=True, capture_output=True, check=False
+    )
+    assert result.returncode == int(failure)
+    assert "verified" in result.stdout
+    assert "fixture-only" not in result.stdout + result.stderr
+    assert not list(tmp_path.glob("ota-metadata.*"))

@@ -25,7 +25,6 @@ _VERSION = re.compile(r"[0-9]+(?:\.[0-9]+)*(?: [A-Za-z0-9]+)*")
 _BUILD = re.compile(r"[A-Za-z0-9]+")
 _DEVICE = re.compile(r"[A-Za-z0-9][A-Za-z0-9,._-]*")
 _IPSW_INPUT = re.compile(r"[A-Za-z0-9][A-Za-z0-9,._+-]*\.ipsw")
-_OTA_URL_NAME = re.compile(r"[0-9a-f]{40}\.zip")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 _BETA_QUALIFIER = re.compile(r"beta(?: [1-9][0-9]*)?")
 _RC_QUALIFIER = re.compile(r"RC(?: [1-9][0-9]*)?")
@@ -197,10 +196,11 @@ def _input_name(url: str, kind: SourceKind, device: str, metadata: ReleaseMetada
         if f"_{metadata.build}_" not in url_name:
             raise CatalogError("IPSW filename does not contain its exact build")
         return url_name
-    if _OTA_URL_NAME.fullmatch(url_name) is None:
+    # The vendor basename is opaque. The inventory and download supply the SHA-256.
+    extension = PurePosixPath(url_name).suffix.lower()
+    if extension not in {".zip", ".aea"}:
         raise CatalogError("active URL has an unsupported OTA filename")
-    # OTA files are named by digest, so name the input like an IPSW to keep the build in it.
-    return f"{device}_{metadata.base_version}_{metadata.build}_OTA.zip"
+    return f"{device}_{metadata.base_version}_{metadata.build}_OTA{extension}"
 
 
 @dataclass(frozen=True)

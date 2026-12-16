@@ -12,7 +12,7 @@ set -euo pipefail
 : "${REPUBLISH_INTERVAL:?REPUBLISH_INTERVAL is required}"
 
 scripts="$(dirname "${BASH_SOURCE[0]}")"
-observed=false
+healthy=false
 last_heads=""
 last_dispatch=$((-REPUBLISH_INTERVAL))
 
@@ -25,26 +25,26 @@ shard_heads() {
 poll_once() {
   local heads
   heads="$(shard_heads)" || {
-    echo "::warning::could not read every shard head"; return
+    echo "::warning::could not read every shard head"; return 1
   }
   if [ "$heads" = "$last_heads" ] &&
     [ $((SECONDS - last_dispatch)) -lt "$REPUBLISH_INTERVAL" ]; then
     return
   fi
   if gh workflow run catalog-publish.yml --repo "$GITHUB_REPOSITORY" --ref main; then
-    observed=true
     last_heads="$heads"
     last_dispatch=$SECONDS
     echo "::notice::dispatched catalog-publish.yml"
   else
     echo "::warning::could not dispatch catalog-publish.yml"
+    return 1
   fi
 }
 
 end=$((SECONDS + POLL_DURATION))
 while [ "$SECONDS" -lt "$end" ]; do
   started=$SECONDS
-  poll_once
+  if poll_once; then healthy=true; else healthy=false; fi
   pause=$((started + POLL_INTERVAL - SECONDS))
   left=$((end - SECONDS))
   if [ "$pause" -gt "$left" ]; then
@@ -54,7 +54,8 @@ while [ "$SECONDS" -lt "$end" ]; do
     sleep "$pause"
   fi
 done
-if [[ "$observed" != true ]]; then
-  echo "::error::No successful catalog publication dispatch in this run"
+if [[ -n "${GITHUB_OUTPUT:-}" ]]; then echo 'finished=true' >> "$GITHUB_OUTPUT"; fi
+if [[ "$healthy" != true ]]; then
+  echo "::error::The last catalog check failed"
   exit 1
 fi

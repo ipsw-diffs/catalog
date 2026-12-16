@@ -244,7 +244,7 @@ jobs:
           [[ "$previous_label" =~ $safe_label ]]
           [[ "$next_label" =~ $safe_label ]]
           if [ "$INPUT_KIND" = ota ]; then
-            input_pattern='^[A-Za-z0-9.,_+-]+_OTA\.zip$'
+            input_pattern='^[A-Za-z0-9.,_+-]+_OTA\.(zip|aea)$'
           else
             input_pattern='^[A-Za-z0-9.,_+-]+\.ipsw$'
           fi
