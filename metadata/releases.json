@@ -1142,6 +1142,16 @@
     },
     {
       "beta": false,
+      "build": "22H401",
+      "channel": "release",
+      "display_version": "18.7.13",
+      "platform": "iOS",
+      "rc": false,
+      "released": "2026-12-21",
+      "source_path": "osFiles/iOS/22x - 18.x/22H401.json"
+    },
+    {
+      "beta": false,
       "build": "23A340",
       "channel": "rc",
       "display_version": "26.0 RC",
@@ -2208,7 +2218,7 @@
       "platform": "macOS",
       "rc": false,
       "released": "2026-12-21",
-      "source_path": "pallas:macOS1585RC"
+      "source_path": "osFiles/macOS/24x - 15.x/24H350.json"
     },
     {
       "beta": true,
@@ -2663,7 +2673,7 @@
   ],
   "schema_version": 1,
   "source": {
-    "commit": "6250174dfa0f2bf728c46781228da3bb52bcada7",
+    "commit": "e8237b075eb517a41a1b11df4ee899c0eb57a915",
     "repository": "https://github.com/littlebyteorg/appledb"
   }
 }

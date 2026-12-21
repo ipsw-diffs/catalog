@@ -1,0 +1,27 @@
+{
+  "destination": {
+    "manifest_path": "manifests/18_7_12_22H390_vs_18_7_13_22H401.json",
+    "payload_path": "diffs/18_7_12_22H390_vs_18_7_13_22H401",
+    "repository": "https://github.com/ipsw-diffs/ios-18"
+  },
+  "device": "iPhone11,8",
+  "from": {
+    "build": "22H390",
+    "input": "iPhone11,8_18.7.12_22H390_Restore.ipsw",
+    "version": "18.7.12"
+  },
+  "id": "ios-18.7.13-22H390-22H401",
+  "major_version": 18,
+  "platform": "iOS",
+  "schema_version": 1,
+  "source": {
+    "commit": "5953f4de55279e26f6e2ba4fdd5972e33bf4ff54",
+    "path": "18_7_12_22H390_vs_18_7_13_22H401",
+    "repository": "https://github.com/ipsw-diffs/ios-18"
+  },
+  "to": {
+    "build": "22H401",
+    "input": "iPhone11,8_18.7.13_22H401_Restore.ipsw",
+    "version": "18.7.13"
+  }
+}
