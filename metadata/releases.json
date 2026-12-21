@@ -422,6 +422,16 @@
     },
     {
       "beta": false,
+      "build": "21H472",
+      "channel": "release",
+      "display_version": "17.7.12",
+      "platform": "iOS",
+      "rc": false,
+      "released": "2026-12-21",
+      "source_path": "osFiles/iPadOS/21x - 17.x/21H472.json"
+    },
+    {
+      "beta": false,
       "build": "22A3354",
       "channel": "release",
       "display_version": "18.0",
@@ -2191,6 +2201,16 @@
       "source_path": "osFiles/macOS/24x - 15.x/24H326.json"
     },
     {
+      "beta": false,
+      "build": "24H350",
+      "channel": "release",
+      "display_version": "15.8.5",
+      "platform": "macOS",
+      "rc": false,
+      "released": "2026-12-21",
+      "source_path": "pallas:macOS1585RC"
+    },
+    {
       "beta": true,
       "build": "24H5411b",
       "channel": "beta",
@@ -2643,7 +2663,7 @@
   ],
   "schema_version": 1,
   "source": {
-    "commit": "c19a507134dfe7670c802041614fe5f836b840ea",
+    "commit": "6250174dfa0f2bf728c46781228da3bb52bcada7",
     "repository": "https://github.com/littlebyteorg/appledb"
   }
 }
