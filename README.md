@@ -131,10 +131,11 @@ Catalog records retain the verified tree IDs and provenance.
 </details>
 
 <details>
-<summary><strong>iOS 18</strong> · 68 diffs</summary>
+<summary><strong>iOS 18</strong> · 69 diffs</summary>
 
 | Device | Comparison | Integrity |
 | --- | --- | --- |
+| `iPhone11,8` | [18.7.12 (22H390) → 18.7.13 (22H401)](https://github.com/ipsw-diffs/ios-18/blob/83030954ae4cdd6f77ee5845b93c68d62b0f4b2f/diffs/18_7_12_22H390_vs_18_7_13_22H401/README.md) | `e42976d08f9a` · 6 files · 20,254 bytes · [manifest](https://github.com/ipsw-diffs/ios-18/blob/83030954ae4cdd6f77ee5845b93c68d62b0f4b2f/manifests/18_7_12_22H390_vs_18_7_13_22H401.json) |
 | `iPhone11,8` | [18.7.11 (22H384) → 18.7.12 (22H390)](https://github.com/ipsw-diffs/ios-18/blob/2843cb6d87ef7b0ad3e0675633ee1223e24a2dde/diffs/18_7_11_22H384_vs_18_7_12_22H390/README.md) | `d57ebae9f9ae` · 37 files · 219,771 bytes · [manifest](https://github.com/ipsw-diffs/ios-18/blob/2843cb6d87ef7b0ad3e0675633ee1223e24a2dde/manifests/18_7_11_22H384_vs_18_7_12_22H390.json) |
 | `iPhone11,8` | [18.7.10 (22H374) → 18.7.11 (22H384)](https://github.com/ipsw-diffs/ios-18/blob/051c74dfbc2e3f144508fe0ff9d8c9b02f258e6c/diffs/18_7_10_22H374_vs_18_7_11_22H384/README.md) | `cad998bca001` · 78 files · 1,917,809 bytes · [manifest](https://github.com/ipsw-diffs/ios-18/blob/051c74dfbc2e3f144508fe0ff9d8c9b02f258e6c/manifests/18_7_10_22H374_vs_18_7_11_22H384.json) |
 | `iPhone11,8` | [18.7.10 RC (22H373) → 18.7.10 (22H374)](https://github.com/ipsw-diff/ios-18/blob/d04ade632ab58984fea3043c4e0c685b4bc01afc/diffs/18_7_10_22H373_vs_18_7_10_22H374/README.md) | `73beab94baf9` · 6 files · 5,831 bytes · [manifest](https://github.com/ipsw-diff/ios-18/blob/d04ade632ab58984fea3043c4e0c685b4bc01afc/manifests/18_7_10_22H373_vs_18_7_10_22H374.json) |
