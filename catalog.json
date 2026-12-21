@@ -6020,6 +6020,40 @@
     },
     {
       "destination": {
+        "commit": "8069a42f7f3741d0706d7c60b2c06a84c43af65a",
+        "entrypoint": "diffs/17_7_11_21H461_vs_17_7_12_21H472/README.md",
+        "manifest_path": "manifests/17_7_11_21H461_vs_17_7_12_21H472.json",
+        "payload_path": "diffs/17_7_11_21H461_vs_17_7_12_21H472",
+        "repository": "https://github.com/ipsw-diffs/ios-17"
+      },
+      "device": "iPad7,5",
+      "from": {
+        "build": "21H461",
+        "input": "iPad_64bit_TouchID_ASTC_17.7.11_21H461_Restore.ipsw",
+        "version": "17.7.11"
+      },
+      "id": "ios-17.7.12-21H461-21H472",
+      "integrity": {
+        "git_tree": "8150a1c6227de3d9f568a256a76c6f050a777885",
+        "logical_bytes": 419239,
+        "tracked_file_count": 283
+      },
+      "major_version": 17,
+      "platform": "iOS",
+      "schema_version": 1,
+      "source": {
+        "commit": "e762b775c258508f034c28b53c34309989ffa544",
+        "path": "17_7_11_21H461_vs_17_7_12_21H472",
+        "repository": "https://github.com/ipsw-diffs/ios-17"
+      },
+      "to": {
+        "build": "21H472",
+        "input": "iPad_64bit_TouchID_ASTC_17.7.12_21H472_Restore.ipsw",
+        "version": "17.7.12"
+      }
+    },
+    {
+      "destination": {
         "commit": "28fd3d571d396c6030354e4a5cab91ab75aba685",
         "entrypoint": "diffs/17_7_5_21H420__vs_17_7_6_21H423/README.md",
         "manifest_path": "manifests/17_7_5_21H420__vs_17_7_6_21H423.json",
@@ -8192,6 +8226,40 @@
         "build": "24H326",
         "input": "Mac16,1_15.8.4_24H326_OTA.zip",
         "version": "15.8.4"
+      }
+    },
+    {
+      "destination": {
+        "commit": "ed2a5decf210403aeecbdea4261aa21fde548578",
+        "entrypoint": "diffs/15_8_5_24H5411b_vs_15_8_5_24H350/README.md",
+        "manifest_path": "manifests/15_8_5_24H5411b_vs_15_8_5_24H350.json",
+        "payload_path": "diffs/15_8_5_24H5411b_vs_15_8_5_24H350",
+        "repository": "https://github.com/ipsw-diffs/macos-15"
+      },
+      "device": "Mac16,1",
+      "from": {
+        "build": "24H5411b",
+        "input": "Mac16,1_15.8.5_24H5411b_OTA.zip",
+        "version": "15.8.5"
+      },
+      "id": "macos-15.8.5-24H5411b-24H350",
+      "integrity": {
+        "git_tree": "2806b9b99cd826cd7949bcafe3562c121125b186",
+        "logical_bytes": 1550377,
+        "tracked_file_count": 1226
+      },
+      "major_version": 15,
+      "platform": "macOS",
+      "schema_version": 1,
+      "source": {
+        "commit": "1ecdd97e283280b77d4659a65720e7be5375c44e",
+        "path": "15_8_5_24H5411b_vs_15_8_5_24H350",
+        "repository": "https://github.com/ipsw-diffs/macos-15"
+      },
+      "to": {
+        "build": "24H350",
+        "input": "Mac16,1_15.8.5_24H350_OTA.zip",
+        "version": "15.8.5"
       }
     },
     {

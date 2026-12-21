@@ -207,10 +207,11 @@ Catalog records retain the verified tree IDs and provenance.
 </details>
 
 <details>
-<summary><strong>iOS 17</strong> · 28 diffs</summary>
+<summary><strong>iOS 17</strong> · 29 diffs</summary>
 
 | Device | Comparison | Integrity |
 | --- | --- | --- |
+| `iPad7,5` | [17.7.11 (21H461) → 17.7.12 (21H472)](https://github.com/ipsw-diffs/ios-17/blob/8069a42f7f3741d0706d7c60b2c06a84c43af65a/diffs/17_7_11_21H461_vs_17_7_12_21H472/README.md) | `8150a1c6227d` · 283 files · 419,239 bytes · [manifest](https://github.com/ipsw-diffs/ios-17/blob/8069a42f7f3741d0706d7c60b2c06a84c43af65a/manifests/17_7_11_21H461_vs_17_7_12_21H472.json) |
 | `iPad7,5` | [17.7.10 (21H450) → 17.7.11 (21H461)](https://github.com/ipsw-diff/ios-17/blob/96a12e58a0e81f01d6b5250e584c158a43b14fab/diffs/17_7_10_21H450_vs_17_7_11_21H461/README.md) | `a25619de39c4` · 9 files · 14,333 bytes · [manifest](https://github.com/ipsw-diff/ios-17/blob/96a12e58a0e81f01d6b5250e584c158a43b14fab/manifests/17_7_10_21H450_vs_17_7_11_21H461.json) |
 | `iPad7,5` | [17.7.9 (21H446) → 17.7.10 (21H450)](https://github.com/ipsw-diff/ios-17/blob/626539374e248f37f2675b3202181dce6844d24f/diffs/17_7_9_21H446_vs_17_7_10_21H450/README.md) | `a5958de8d772` · 2 files · 1,265 bytes · [manifest](https://github.com/ipsw-diff/ios-17/blob/626539374e248f37f2675b3202181dce6844d24f/manifests/17_7_9_21H446_vs_17_7_10_21H450.json) |
 | `iPad7,5` | [17.7.8 (21H440) → 17.7.9 (21H446)](https://github.com/ipsw-diff/ios-17/blob/6c264d429e041b4e7abfff06b4fb9adffe6bef83/diffs/17_7_8_21H440_vs_17_7_9_21H446/README.md) | `fbf79c1f2492` · 103 files · 145,523 bytes · [manifest](https://github.com/ipsw-diff/ios-17/blob/6c264d429e041b4e7abfff06b4fb9adffe6bef83/manifests/17_7_8_21H440_vs_17_7_9_21H446.json) |
@@ -328,10 +329,11 @@ Catalog records retain the verified tree IDs and provenance.
 </details>
 
 <details>
-<summary><strong>macOS 15</strong> · 19 diffs</summary>
+<summary><strong>macOS 15</strong> · 20 diffs</summary>
 
 | Device | Comparison | Integrity |
 | --- | --- | --- |
+| `Mac16,1` | [15.8.5 beta (24H5411b) → 15.8.5 (24H350)](https://github.com/ipsw-diffs/macos-15/blob/ed2a5decf210403aeecbdea4261aa21fde548578/diffs/15_8_5_24H5411b_vs_15_8_5_24H350/README.md) | `2806b9b99cd8` · 1,226 files · 1,550,377 bytes · [manifest](https://github.com/ipsw-diffs/macos-15/blob/ed2a5decf210403aeecbdea4261aa21fde548578/manifests/15_8_5_24H5411b_vs_15_8_5_24H350.json) |
 | `Mac16,1` | [15.8.4 (24H326) → 15.8.5 beta (24H5411b)](https://github.com/ipsw-diffs/macos-15/blob/0b805bab6fe37469083f73378b9779f0984898c5/diffs/15_8_4_24H326_vs_15_8_5_24H5411b/README.md) | `58319675f2ae` · 1,225 files · 1,551,251 bytes · [manifest](https://github.com/ipsw-diffs/macos-15/blob/0b805bab6fe37469083f73378b9779f0984898c5/manifests/15_8_4_24H326_vs_15_8_5_24H5411b.json) |
 | `Mac16,1` | [15.8.4 RC 2 (24H322) → 15.8.4 (24H326)](https://github.com/ipsw-diffs/macos-15/blob/801587472d0ff2a8c319c53cd85255b6372e97f3/diffs/15_8_4_24H322_vs_15_8_4_24H326/README.md) | `dc032eb88d61` · 905 files · 915,705 bytes · [manifest](https://github.com/ipsw-diffs/macos-15/blob/801587472d0ff2a8c319c53cd85255b6372e97f3/manifests/15_8_4_24H322_vs_15_8_4_24H326.json) |
 | `Mac16,1` | [15.8.4 RC (24H319) → 15.8.4 RC 2 (24H322)](https://github.com/ipsw-diffs/macos-15/blob/c99f2f9101899605096090fea5ff167180c205ce/diffs/15_8_4_24H319_vs_15_8_4_24H322/README.md) | `7f8a6c4dcf00` · 339 files · 274,148 bytes · [manifest](https://github.com/ipsw-diffs/macos-15/blob/c99f2f9101899605096090fea5ff167180c205ce/manifests/15_8_4_24H319_vs_15_8_4_24H322.json) |

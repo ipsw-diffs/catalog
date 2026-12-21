@@ -1,0 +1,34 @@
+{
+  "destination": {
+    "commit": "8069a42f7f3741d0706d7c60b2c06a84c43af65a",
+    "entrypoint": "diffs/17_7_11_21H461_vs_17_7_12_21H472/README.md",
+    "manifest_path": "manifests/17_7_11_21H461_vs_17_7_12_21H472.json",
+    "payload_path": "diffs/17_7_11_21H461_vs_17_7_12_21H472",
+    "repository": "https://github.com/ipsw-diffs/ios-17"
+  },
+  "device": "iPad7,5",
+  "from": {
+    "build": "21H461",
+    "input": "iPad_64bit_TouchID_ASTC_17.7.11_21H461_Restore.ipsw",
+    "version": "17.7.11"
+  },
+  "id": "ios-17.7.12-21H461-21H472",
+  "integrity": {
+    "git_tree": "8150a1c6227de3d9f568a256a76c6f050a777885",
+    "logical_bytes": 419239,
+    "tracked_file_count": 283
+  },
+  "major_version": 17,
+  "platform": "iOS",
+  "schema_version": 1,
+  "source": {
+    "commit": "e762b775c258508f034c28b53c34309989ffa544",
+    "path": "17_7_11_21H461_vs_17_7_12_21H472",
+    "repository": "https://github.com/ipsw-diffs/ios-17"
+  },
+  "to": {
+    "build": "21H472",
+    "input": "iPad_64bit_TouchID_ASTC_17.7.12_21H472_Restore.ipsw",
+    "version": "17.7.12"
+  }
+}
