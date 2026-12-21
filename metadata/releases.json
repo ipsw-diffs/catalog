@@ -1931,6 +1931,16 @@
       "source_path": "osFiles/iOS/24x - 27.x/24B5110a.json"
     },
     {
+      "beta": false,
+      "build": "24C101",
+      "channel": "release",
+      "display_version": "27.3.1",
+      "platform": "iOS",
+      "rc": false,
+      "released": "2026-12-21",
+      "source_path": "osFiles/iOS/24x - 27.x/24C101.json"
+    },
+    {
       "beta": true,
       "build": "24C5037i",
       "channel": "beta",
