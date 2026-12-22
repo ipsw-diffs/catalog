@@ -886,6 +886,40 @@
     },
     {
       "destination": {
+        "commit": "02218f76c66e4c348c61c1eb85e4b46b01d4655a",
+        "entrypoint": "diffs/27_4_24D5036h_vs_27_4_24D5036l/README.md",
+        "manifest_path": "manifests/27_4_24D5036h_vs_27_4_24D5036l.json",
+        "payload_path": "diffs/27_4_24D5036h_vs_27_4_24D5036l",
+        "repository": "https://github.com/ipsw-diffs/ios-27"
+      },
+      "device": "iPhone18,1",
+      "from": {
+        "build": "24D5036h",
+        "input": "iPhone18,1_27.4_24D5036h_Restore.ipsw",
+        "version": "27.4"
+      },
+      "id": "ios-27.4-24D5036h-24D5036l",
+      "integrity": {
+        "git_tree": "606bec072206bc90d6fb37f4603da8f8bc097065",
+        "logical_bytes": 1867,
+        "tracked_file_count": 3
+      },
+      "major_version": 27,
+      "platform": "iOS",
+      "schema_version": 1,
+      "source": {
+        "commit": "853bb51594a7bd169d8b4f480927ea4a2f2954f4",
+        "path": "27_4_24D5036h_vs_27_4_24D5036l",
+        "repository": "https://github.com/ipsw-diffs/ios-27"
+      },
+      "to": {
+        "build": "24D5036l",
+        "input": "iPhone18,1_27.4_24D5036l_Restore.ipsw",
+        "version": "27.4"
+      }
+    },
+    {
+      "destination": {
         "commit": "181d2d99f2d683c3e4df8a62949568c109785dc1",
         "entrypoint": "diffs/26_0_23A5336a__vs_26_0_23A340/README.md",
         "manifest_path": "manifests/26_0_23A5336a__vs_26_0_23A340.json",
