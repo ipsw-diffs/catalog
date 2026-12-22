@@ -2699,6 +2699,16 @@
       "rc": false,
       "released": "2026-12-15",
       "source_path": "osFiles/macOS/26x - 27.x/26D5036g.json"
+    },
+    {
+      "beta": true,
+      "build": "26D5036l",
+      "channel": "beta",
+      "display_version": "27.4 beta",
+      "platform": "macOS",
+      "rc": false,
+      "released": "2026-12-22",
+      "source_path": "osFiles/macOS/26x - 27.x/26D5036l.json"
     }
   ],
   "schema_version": 1,
