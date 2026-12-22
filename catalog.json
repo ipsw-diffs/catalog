@@ -8465,6 +8465,40 @@
         "input": "Mac16,1_15.8.5_24H5411b_OTA.zip",
         "version": "15.8.5"
       }
+    },
+    {
+      "destination": {
+        "commit": "ceab9f88f766ef0f1620753c206d5944dfc7f4d8",
+        "entrypoint": "diffs/15_8_5_24H350_vs_15_8_6_24H5411c/README.md",
+        "manifest_path": "manifests/15_8_5_24H350_vs_15_8_6_24H5411c.json",
+        "payload_path": "diffs/15_8_5_24H350_vs_15_8_6_24H5411c",
+        "repository": "https://github.com/ipsw-diffs/macos-15"
+      },
+      "device": "Mac16,1",
+      "from": {
+        "build": "24H350",
+        "input": "Mac16,1_15.8.5_24H350_OTA.zip",
+        "version": "15.8.5"
+      },
+      "id": "macos-15.8.6-24H350-24H5411c",
+      "integrity": {
+        "git_tree": "12b685460a95f8fd3668cb058693fe635ffde690",
+        "logical_bytes": 1551251,
+        "tracked_file_count": 1225
+      },
+      "major_version": 15,
+      "platform": "macOS",
+      "schema_version": 1,
+      "source": {
+        "commit": "95b26b6704076dcb510c0b64e67605254ade162f",
+        "path": "15_8_5_24H350_vs_15_8_6_24H5411c",
+        "repository": "https://github.com/ipsw-diffs/macos-15"
+      },
+      "to": {
+        "build": "24H5411c",
+        "input": "Mac16,1_15.8.6_24H5411c_OTA.zip",
+        "version": "15.8.6"
+      }
     }
   ],
   "schema_version": 1
