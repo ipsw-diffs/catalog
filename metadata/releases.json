@@ -2012,6 +2012,16 @@
     },
     {
       "beta": true,
+      "build": "24D5036l",
+      "channel": "beta",
+      "display_version": "27.4 beta",
+      "platform": "iOS",
+      "rc": false,
+      "released": "2026-12-22",
+      "source_path": "osFiles/iOS/24x - 27.x/24D5036l.json"
+    },
+    {
+      "beta": true,
       "build": "24A5279h",
       "channel": "beta",
       "display_version": "15.0 beta 2",
@@ -2693,7 +2703,7 @@
   ],
   "schema_version": 1,
   "source": {
-    "commit": "e8237b075eb517a41a1b11df4ee899c0eb57a915",
+    "commit": "0519fc12a6735be8e039e6dd15e59728863145d5",
     "repository": "https://github.com/littlebyteorg/appledb"
   }
 }
